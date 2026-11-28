@@ -50,7 +50,6 @@ This document is the **Single Source of Truth (SSOT)** for the agent ecosystem, 
 | **le-analyst** | [`agents/le-analyst.md`](agents/le-analyst.md) | Medium | LE Module Analyst |
 | **mm-analyst** | [`agents/mm-analyst.md`](agents/mm-analyst.md) | Medium | MM Module Analyst |
 | **pp-analyst** | [`agents/pp-analyst.md`](agents/pp-analyst.md) | Medium | PP Module Analyst |
-| **public-data-analyst** | [`agents/public-data-analyst.md`](agents/public-data-analyst.md) | Medium | Operates and maintains the Korean public-data gateway skills (BOK ECOS, KOSIS, KRX, DART, Open Law, data.go.kr): key setup, endpoint behaviour, response normalisation, and citation of source and receipt IDs. Does not make domain judgements; routes those to the project domain lead |
 | **read-only-analyst** | [`agents/read-only-analyst.md`](agents/read-only-analyst.md) | Medium | SAP Business Data Analyst (read-only) |
 | **sap-investigator** | [`agents/sap-investigator.md`](agents/sap-investigator.md) | Medium | SAP Codebase Intelligence Scanner (read-only) |
 | **schema-inspector** | [`agents/schema-inspector.md`](agents/schema-inspector.md) | Medium | SAP Data Schema & Dependency Inspector (read-only) |
@@ -218,15 +217,6 @@ See [`agents/pm.md`](agents/pm.md) for the PM Agent full definition.
 | **Phases** | 1 |
 | **Role** | PP Module Analyst |
 
-### public-data-analyst
-
-| Field | Value |
-|-------|-------|
-| **File** | [`agents/public-data-analyst.md`](agents/public-data-analyst.md) |
-| **Tier** | medium |
-| **Phases** | — |
-| **Role** | Operates and maintains the Korean public-data gateway skills (BOK ECOS, KOSIS, KRX, DART, Open Law, data.go.kr): key setup, endpoint behaviour, response normalisation, and citation of source and receipt IDs. Does not make domain judgements; routes those to the project domain lead |
-
 ### read-only-analyst
 
 | Field | Value |
@@ -375,7 +365,6 @@ The PM Agent follows a three-level inheritance model: **L0 (workspace root base)
 | `le-analyst` | Phase 1 | "le analyst" |
 | `mm-analyst` | Phase 1 | "mm analyst" |
 | `pp-analyst` | Phase 1 | "pp analyst" |
-| `public-data-analyst` | — | "public data analyst", "data analysis", "statistics", "data model" |
 | `read-only-analyst` | Phase 1 | "read only analyst", "data analysis", "statistics", "data model" |
 | `sap-investigator` | Phase 1 | "sap investigator" |
 | `schema-inspector` | Phase 1 | "schema inspector", "data analysis", "statistics", "data model" |
@@ -404,7 +393,6 @@ The PM Agent follows a three-level inheritance model: **L0 (workspace root base)
 | LE Module Analyst | Phase 1 | `le-analyst` | Medium | |
 | MM Module Analyst | Phase 1 | `mm-analyst` | Medium | |
 | PP Module Analyst | Phase 1 | `pp-analyst` | Medium | |
-| Operates and maintains the Korean public-data gateway skills (BOK ECOS | Phase — | `public-data-analyst` | Medium | |
 | SAP Business Data Analyst (read-only) | Phase 1 | `read-only-analyst` | Medium | |
 | SAP Codebase Intelligence Scanner (read-only) | Phase 1 | `sap-investigator` | Medium | |
 | SAP Data Schema & Dependency Inspector (read-only) | Phase 1 | `schema-inspector` | Medium | |
@@ -418,8 +406,8 @@ The PM Agent follows a three-level inheritance model: **L0 (workspace root base)
 When leading execution and improvement tasks, PM MUST use the 3-Tier model strategy:
 
 <!-- WORKSPACE-MANAGED: tier-model-mapping -->
-- **High-tier**: Complex reasoning, architectural design, planning (claude-opus-5-5 / gemini-3.1-pro / gpt-6.1-sol / glm-5.3)
-- **Medium-tier**: Code review, testing, PR review, quality gates (claude-sonnet-5-5 / gemini-3.8-flash / gpt-6.1-terra / glm-5.3-flash)
+- **High-tier**: Complex reasoning, architectural design, planning (claude-opus-5-5 / gemini-4-carbon / gpt-6.2-sol / glm-5.4)
+- **Medium-tier**: Code review, testing, PR review, quality gates (claude-sonnet-5-5 / gemini-4-hydrogen / gpt-6.1-terra / glm-5.3-flash)
 - **Low-tier**: Fast, repetitive coding, script maintenance (claude-haiku-5-5 / gemini-3.8-flash / gpt-6-luna / glm-5.3-flash)
 <!-- /WORKSPACE-MANAGED -->
 <!-- WORKSPACE-MANAGED: tier-model-mapping -->
@@ -497,7 +485,6 @@ Hubs (co-develop, co-design, co-security, co-work) own their domain doctrine and
 | le-analyst | `agents/le-analyst.md` | Medium | ❌ serial | ✅ within phase scope |
 | mm-analyst | `agents/mm-analyst.md` | Medium | ❌ serial | ✅ within phase scope |
 | pp-analyst | `agents/pp-analyst.md` | Medium | ❌ serial | ✅ within phase scope |
-| public-data-analyst | `agents/public-data-analyst.md` | Medium | ❌ serial | ✅ within phase scope |
 | read-only-analyst | `agents/read-only-analyst.md` | Medium | ❌ serial | ✅ within phase scope |
 | sap-investigator | `agents/sap-investigator.md` | Medium | ❌ serial | ✅ within phase scope |
 | schema-inspector | `agents/schema-inspector.md` | Medium | ❌ serial | ✅ within phase scope |
@@ -524,7 +511,6 @@ Hubs (co-develop, co-design, co-security, co-work) own their domain doctrine and
 | LE Module Analyst | `le-analyst` | `pm` |
 | MM Module Analyst | `mm-analyst` | `pm` |
 | PP Module Analyst | `pp-analyst` | `pm` |
-| Operates and maintains the Korean public-data gateway skills (BOK ECOS, KOSIS, KRX, DART, Open Law, data | `public-data-analyst` | `pm` |
 | SAP Business Data Analyst (read-only) | `read-only-analyst` | `pm` |
 | SAP Codebase Intelligence Scanner (read-only) | `sap-investigator` | `pm` |
 | SAP Data Schema & Dependency Inspector (read-only) | `schema-inspector` | `pm` |

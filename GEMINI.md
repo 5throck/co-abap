@@ -114,8 +114,8 @@ Interact with spawned agents via their unique `conversationID`.
 
 #### Cost Optimization (3-Tier Model Strategy)
 The High/Medium/Low tier concept and its usage rules are the Single Source of Truth in [AGENTS.md §3.6 3-Tier Strategy](AGENTS.md#36-3-tier-strategy). Gemini/Antigravity's model-ID mapping (overridden per subagent invocation when appropriate):
-- **High-tier** → `gemini-3.1-pro` (Parameter: `thinking_level="medium"`)
-- **Medium-tier** → `gemini-3.8-flash` (no thinking parameter)
+- **High-tier** → `gemini-4-carbon`
+- **Medium-tier** → `gemini-4-hydrogen` (no thinking parameter)
 - **Low-tier** → `gemini-3.8-flash` (no thinking parameter)
 <!-- COMMON-GEMINI:END -->
 
@@ -157,7 +157,7 @@ Before any multi-agent dispatch (2+ agents), PM **must** output an execution pla
 
 The execution plan table format, the Design Gate (Row 0) rule, exemption categories, and the `/sync`-as-final-step rule are the Single Source of Truth in **[Execution Plan Templates §5.1 Standard Execution Plan Template](docs/governance/agents/execution-plan-templates.md#51-standard-execution-plan-template)** and **[§5.1.1 Design Gate Exemptions](docs/governance/agents/execution-plan-templates.md#511-design-gate-exemptions)** — do not restate them here.
 
-> **Note (Antigravity-specific)**: Use the literal Gemini model ID (e.g. `gemini-3.1-pro`) in the `Model` column, not a Claude-style short alias.
+> **Note (Antigravity-specific)**: Use the literal Gemini model ID (e.g. `gemini-4-carbon`) in the `Model` column, not a Claude-style short alias.
 
 **Antigravity execution**: Use `invoke_subagent` for specialist dispatch. See §3 (Subagent Instantiation & Async Orchestration) in this file.
 <!-- COMMON-GEMINI:END -->
@@ -302,7 +302,7 @@ This project contains a `.claude/` directory. To prevent configuration drift and
 
 ---
 
-*Last Updated: 2026-11-13 — resynced Gemini-Specific & Antigravity Workflows with the current
+*Last Updated: 2026-11-29 — resynced Gemini-Specific & Antigravity Workflows with the current
 templates/common/GEMINI.md baseline (Role Declaration, Language Policy, Execution Plan
 Boilerplate, Git & PR Additions, Pre-Edit Quality Gate had drifted out of sync — only 1 of 4
 COMMON-GEMINI markers remained); kept all vsp/ABAP-specific content (Session Start Checklist,
