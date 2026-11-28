@@ -1,4 +1,15 @@
-// @version 2.72.0
+// @version 2.74.0
+// v2.73.0 (2026-11-28, U-20261128-006): residual Fail-then-increment double-count
+//          sweep — 5 bare `errors++` sites the v2.69.0 pass missed. Each reported
+//          through Fail() (which already increments) and then incremented again, so
+//          ONE failing check reported as "2 check(s) failed": script version-header
+//          gate, script registry gate, language validation, platform parity, pm.md
+//          consistency. The bare increments are deleted; Fail() is the sole
+//          increment everywhere. The §2 dead-link arm keeps its manual `errors++`
+//          (it prints FAIL without calling Fail()). No detection semantics changed.
+//          Live repro: 1 seeded Korean-only doc — old summary 2 failed checks vs
+//          fixed 1 (FAIL-line count now 1:1 with the summary). Pinned by
+//          tests/unit/audit-fail-count-accounting.test.ts.
 // v2.71.0 (2026-11-23, T-20261123-008 intent — design
 //          docs/designs/2026-11-23-fleet-graph-machinery-batch-design.md §3): new
 //          root-only auto-activating gate — skill-graph snapshot freshness,
@@ -410,6 +421,7 @@ import { classifySpecHeader } from "./helpers/spec-header-consistency.ts";
 import * as url from "node:url";
 import { safeFetch } from "./lib/ssrf.ts";
 import { listFleetProjects } from "./lib/fleet.ts";
+import { resolveExtendsTarget } from "./lib/extends-resolution.ts";
 // v2.70.0 (T-20261118-002): the L0↔L1 mirror parity early signal reuses qa-gate's
 // exported pure collector — audit-time and qa-gate-time verdicts share one
 // implementation and can never disagree. qa-gate.ts is itself mirrored to L1
@@ -1276,7 +1288,9 @@ if (hasBun) {
   if (fs.existsSync("scripts") && fs.existsSync(path.join("scripts", "SCRIPTS.md"))) {
     const versionHeaderPass = verifyScriptVersionHeaders();
     if (!versionHeaderPass) {
-      errors++;
+      // Fail() is the sole increment (v2.73.0 double-count sweep) — the helper's
+      // only false return already called Fail(); the old bare `errors++` here
+      // made one failing script report as 2 failed checks.
     }
   }
 
@@ -1284,7 +1298,9 @@ if (hasBun) {
   if (fs.existsSync("scripts") && fs.existsSync(path.join("scripts", "SCRIPTS.md"))) {
     const registryConsistencyPass = verifyScriptRegistryConsistency();
     if (!registryConsistencyPass) {
-      errors++;
+      // Fail() is the sole increment (v2.73.0 double-count sweep) — every false
+      // return in the helper is preceded by a Fail() call; the old bare
+      // `errors++` here double-counted that single failure.
     }
   }
 } else {
@@ -1363,8 +1379,10 @@ if (!LIFECYCLE_ONLY) {
   if (langValidate.exitCode === 0) {
     Pass("Language validation: no Korean-only markdown files found");
   } else {
+    // Fail() is the sole increment (v2.73.0 double-count sweep) — the old bare
+    // `errors++` after this Fail() made one failing check report as 2 failed
+    // checks (the U-20261128-006 live repro).
     Fail("Language validation: Korean-only markdown files detected");
-    errors++;
   }
 }
 
@@ -1604,13 +1622,36 @@ function checkVariantAgentSections() {
       let content = rawContent;
       let resolvedFrom: string | null = null;
       if (extendsMatch) {
-        const commonPath = path.resolve(path.dirname(filePath), extendsMatch[1].trim());
-        const composed = composeResolvedAgentContent(filePath, commonPath, variant);
-        // missingL1 (common body absent): fall back to the raw content — the
-        // resolver would leave the stub untouched in that case.
-        if (!composed.missingL1) {
-          content = composed.content;
-          resolvedFrom = path.relative(".", commonPath);
+        // v2.74.0 (U-20261128-003): shared canonical extends resolution — the
+        // old file-dir-relative math landed one ancestor short in the
+        // skill-documented worktree layout, silently skipping this section
+        // check for every stub (silent coverage loss). The resolver strips the
+        // `../` run and anchors the remainder at the discovered workspace root;
+        // on a still-unresolved target the raw-content fallback below stays,
+        // but a WARN now names the searched candidates (no more silent skip).
+        const resolution = resolveExtendsTarget({
+          stubPath: filePath,
+          extendsRaw: extendsMatch[1].trim(),
+          projectRoot: path.dirname(filePath),
+        });
+        if (resolution.target) {
+          const commonPath = resolution.target;
+          const composed = composeResolvedAgentContent(filePath, commonPath, variant);
+          // missingL1 (common body absent): fall back to the raw content — the
+          // resolver would leave the stub untouched in that case.
+          if (!composed.missingL1) {
+            content = composed.content;
+            resolvedFrom = path.relative(".", commonPath);
+          }
+        } else {
+          Warn(
+            `Agent section check: templates/${variant}/agents/${file} extends pointer "${extendsMatch[1].trim()}" unresolved — ` +
+              `searched candidates: ${resolution.candidates.join(", ")}` +
+              (resolution.searchedAncestors.length > 0
+                ? `; ancestors: ${resolution.searchedAncestors.join(", ")}`
+                : "") +
+              ` — section check skipped for this stub (repair: restore the body at the extends target or inline it)`,
+          );
         }
       }
       const missing = REQUIRED_SECTIONS.filter((s) => !content.includes(s));
@@ -3646,8 +3687,9 @@ if (!LIFECYCLE_ONLY && fs.existsSync(path.join("scripts", "test-platform-parity.
   } else if (parityCheck.exitCode === 2) {
     Warn("Platform parity: warnings detected (run with --verbose for details)");
   } else {
+    // Fail() is the sole increment (v2.73.0 double-count sweep) — the old bare
+    // `errors++` after this Fail() double-counted the single parity failure.
     Fail("Platform parity: L0 → L1/L2 files out of sync (run: bun scripts/test-platform-parity.ts --verbose)");
-    errors++;
   }
 }
 
@@ -3822,7 +3864,9 @@ if (!LIFECYCLE_ONLY && IS_WORKSPACE_ROOT) {
 
   const pmConsistencyPass = checkPmConsistency();
   if (!pmConsistencyPass) {
-    errors++;
+    // Fail() is the sole increment (v2.73.0 double-count sweep) — every false
+    // return in checkPmConsistency() is preceded by a Fail() call; the old bare
+    // `errors++` here double-counted that single failure.
   }
 }
 
