@@ -4,6 +4,7 @@
 
 | Date | Summary |
 |------|---------|
+| [2026-11-30](2026-11-30.md) | chore: upgrade template to 0.32.2 - sync wave 2026-11-30 (post-release main state + promotion backport) |
 | [2026-11-29](2026-11-29.md) | upgrade template to 0.32.2 |
 | [2026-11-28](2026-11-28.md) | chore: upgrade template to 0.31.0 - nightly sync wave 2026-11-28 (core scripts + common skills mirrors) |
 | [2026-11-27](2026-11-27.md) | fix(scripts): S2 variant-hash standalone-checkout stability — resolveVariantName derives from the checkout's own variant.json (CI co-abap PR audit fix) |

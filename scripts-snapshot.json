@@ -1,5 +1,5 @@
 {
-  "created": "2026-11-28",
+  "created": "2026-11-29",
   "variant": "co-abap",
   "l1_source": "templates/common/scripts",
   "scripts": {
@@ -32,7 +32,7 @@
       "status": "active"
     },
     "audit.ts": {
-      "version": "2.74.0",
+      "version": "2.75.0",
       "status": "active"
     },
     "bootstrap-stages.ts": {
@@ -64,7 +64,7 @@
       "status": "active"
     },
     "external-deps.ts": {
-      "version": "1.0.0",
+      "version": "1.1.0",
       "status": "active"
     },
     "design-lint.ts": {
@@ -92,7 +92,7 @@
       "status": "active"
     },
     "dev-sync.ts": {
-      "version": "1.55.0",
+      "version": "1.59.0",
       "status": "active"
     },
     "dispatch-parallel.ts": {
@@ -268,11 +268,11 @@
       "status": "active"
     },
     "helpers/ticket-drift.ts": {
-      "version": "1.1.0",
+      "version": "1.2.0",
       "status": "active"
     },
     "helpers/memory-union-verify.ts": {
-      "version": "1.7.0",
+      "version": "1.9.0",
       "status": "active"
     },
     "hooks/agent-model-gate.ts": {
@@ -336,7 +336,7 @@
       "status": "active"
     },
     "lib/external-deps.ts": {
-      "version": "1.4.0",
+      "version": "1.6.0",
       "status": "active"
     },
     "lib/language-guard.ts": {
@@ -440,7 +440,7 @@
       "status": "active"
     },
     "lib/upgrade-policy.ts": {
-      "version": "1.57.0",
+      "version": "1.58.0",
       "status": "active"
     },
     "lib/template-vintage.ts": {
@@ -504,7 +504,7 @@
       "status": "active"
     },
     "lifecycle-sync-audit.ts": {
-      "version": "1.23.0",
+      "version": "1.24.0",
       "status": "active"
     },
     "lint-instructions.ts": {
@@ -580,7 +580,7 @@
       "status": "active"
     },
     "test-runner.ts": {
-      "version": "1.24.0",
+      "version": "1.26.0",
       "status": "active"
     },
     "handbook/apply-handbook-theme.ts": {
@@ -744,7 +744,7 @@
       "status": "active"
     },
     "validate-templates.ts": {
-      "version": "1.89.0",
+      "version": "1.91.0",
       "status": "active"
     },
     "validate-variant-readiness.ts": {
@@ -792,7 +792,7 @@
       "status": "active"
     },
     "lib/snapshot-freshness.ts": {
-      "version": "1.0.0",
+      "version": "1.1.0",
       "status": "active"
     }
   }
