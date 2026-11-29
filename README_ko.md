@@ -1,5 +1,5 @@
 ---
-translated_from_hash: 86837b4cab163b383b44df0924a60fef44332b0a6ab20bb1dde93f76f652bfb7
+translated_from_hash: d21e8c51049a7c21d5fed100cc78276ac1dcd9bea15a83b4a502b8d6626aef77
 lang: ko
 lang_reason: source-material
 ---
@@ -21,6 +21,14 @@ lang_reason: source-material
 - **문서 우선 접근법**: 모든 아키텍처 결정, 워크플로우, 비즈니스 규칙은 코드 작성 전에 문서화됩니다.
 - **역할 기반 협업**: PM, 분석가, 개발자, 아키텍트 등 전문 에이전트에게 작업이 위임되며, 인간 소프트웨어 엔지니어링 팀처럼 통합 거버넌스 모델 하에 운영됩니다.
 - **저장소를 두뇌로**: ABAP 소스 코드는 SAP 시스템 내에 직접 존재하지만, 이 저장소는 AI 에이전트가 SAP 환경을 관리하는 데 사용하는 **지능, 로직, 아키텍처 프레임워크**(하네스)를 추적합니다.
+
+## 새 소식 (2026-11)
+
+- **템플릿 플랫폼 업그레이드 물결**: v0.27.0 → 0.30.0 → 0.31.0 → 0.32.2 순으로 반영됐습니다(최신: 2026-11-28 야간 동기화, 핵심 스크립트와 공용 스킬 미러).
+- **CI 안정화**: 변형 해시 판독이 체크아웃 자체의 `variant.json`에서 이뤄져 단독 체크아웃 PR 감사가 고쳐졌습니다.
+- **묻어버려져 사라졌던 공용 스킬 문서 6건 복원**(업그레이드 물결 tombstone 게이트 해소, #251).
+- **`.mcp.json` graft 항목 정리**: `abap` / `abap-docs` / `sap-docs` / `trail`은 동등성 게이트 아래 그대로 남았습니다.
+- **`/meeting` 명령 잔여 스텁 제거**(명령은 2026-09-26 은퇴).
 
 ---
 
@@ -54,7 +62,7 @@ lang_reason: source-material
 | Antigravity IDE / CLI | `.agents/mcp.json` ([설정](docs/platform-setup/antigravity.md), CLI는 실기기 확인 대기 중) |
 | Hermes Agent | `~/.hermes/config.yaml` (사용자 수준, 견본 `config/platforms/hermes-mcp.example.yaml`, [설정](docs/platform-setup/hermes.md)) |
 
-슬래시 명령은 `config/commands/*.md` 한 곳에서 관리하며, `bun scripts/render-commands.ts`로 플랫폼별 사본을 다시 만듭니다. 연결과 동등성은 `bun scripts/validate-platform-parity.ts`로 확인합니다. 전체 표: [docs/tooling-matrix.md](docs/tooling-matrix.md).
+슬래시 명령은 `.claude/commands/*.md` 한 곳에서 관리하며(모듈별 `/sap-sd` … `/sap-le` 진입점을 포함해 19개), `bun scripts/render-commands.ts`로 플랫폼별 사본을 다시 만듭니다. 연결과 동등성은 `bun scripts/validate-abap-platform-parity.ts`로 확인합니다. 전체 표: [docs/tooling-matrix.md](docs/tooling-matrix.md).
 
 ## SAP 안전과 승인
 
@@ -106,6 +114,18 @@ AI 에이전트는 **PM 주도 거버넌스** 모델 하에 두 가지 전략 �
 
 역할, 트리거 키워드, 핸드오프 프로토콜에 대한 자세한 내용은 [AGENTS.md](AGENTS.md)를 참조하세요.
 
+## 역량 (스킬)
+
+스킬 50개가 설치되어 있습니다. 한 줄 설명이 붙은 자동 생성 색인은 [skills/SKILLS.md](skills/SKILLS.md)에 있습니다. 주요 묶음:
+
+| 묶음 | 스킬 | 용도 |
+| :--- | :--- | :--- |
+| SAP 모듈 분석 | `sap-sd`, `sap-mm`, `sap-fi`, `sap-co`, `sap-pp`, `sap-le` | 여섯 모듈 분석가와 `/sap-*` 명령을 떠받치는 모듈별 프로세스 지식. |
+| ABAP 핵심 흐름 | `abap-dev`, `abap-code-review`, `post-write-chain`, `fiori-rap-dev` | 개발 워크플로우와 QA 체인, 코드 리뷰, 쓰기 후 필수 검증 체인, Fiori/RAP 개발. |
+| SAP 운영 | `performance-tuning`, `dump-monitor`, `accessibility-audit` | Trace/SQL 추적 성능 분석, ABAP 덤프 점검, Fiori 접근성 검사. |
+| 프로세스와 거버넌스 | `sync`, `project-review`, `ci-triage`, `gateguard`, `security-scan`, `decision-record`, `evidence-ledger`, `meeting-facilitation`, `team-builder` | 전달 파이프라인, 리뷰, 게이트 분류, 보안 검사, 결정·증거 기록. |
+| 문서와 다국어 | `translate`, `i18n-audit`, `i18n-formatting`, `i18n-layout`, `i18n-locale-config`, `documentation-writing`, `api-documentation`, `explain-me` | 한영 병렬 문서, 현지화 감사, 보고서 생성. |
+
 ## 핵심 문서
 
 | 파일 | 목적 |
@@ -118,6 +138,8 @@ AI 에이전트는 **PM 주도 거버넌스** 모델 하에 두 가지 전략 �
 | **[deliverables/index.md](deliverables/index.md)** | 요구사항 추적 매트릭스(RTM) — 모든 요구사항의 Stage 1–5 추적 |
 | **[SECURITY.md](SECURITY.md)** | 취약점 신고 절차 및 MCP 기반 SAP 접근 위협 모델 |
 | **[docs/tooling-matrix.md](docs/tooling-matrix.md)** | 8개 플랫폼 표: 설정, 디스패치, 훅, 거부 규칙 |
+| **[skills/SKILLS.md](skills/SKILLS.md)** | 설치된 스킬 50개의 자동 생성 색인 |
+| **[scripts/SCRIPTS.md](scripts/SCRIPTS.md)** + **[scripts/co-abap/SCRIPTS.md](scripts/co-abap/SCRIPTS.md)** | 등록된 스크립트 목록(공용 + 변형 로컬), 버전과 계층 포함 |
 | **[memory/MEMORY.md](memory/MEMORY.md)** | 개발 이력 및 아키텍처 결정 인덱스 |
 
 ## 운영 워크플로우
@@ -144,7 +166,7 @@ AI 에이전트는 **PM 주도 거버넌스** 모델 하에 두 가지 전략 �
 새로운 기능 범위는 자동으로 정식 요구사항 추적 매트릭스(RTM) 항목으로 등록됩니다:
 
 ```bash
-bun scripts/new-requirement.ts "새 가격 규칙" --module SD --owner "SD Analyst"
+bun scripts/co-abap/new-requirement.ts "새 가격 규칙" --module SD --owner "SD Analyst"
 # deliverables/REQ-NNN-slug/를 스캐폴딩합니다(01_srs.md, 05_unit_test_plan.md, 06_release_report.md)
 # 그리고 RTM 행을 등록합니다 (Stage 1 / Draft)
 ```
@@ -194,27 +216,26 @@ bun run test        # bun test scripts/
 
 ```bash
 bun run typecheck
-bun run test
-bun scripts/review-baseline.ts --quiet
+bun scripts/test-runner.ts all
 bun scripts/audit.ts
 bun scripts/validate-docs-links.ts --all
+bun scripts/validate-abap-platform-parity.ts
 gitleaks git --no-banner
 git diff --check
 ```
 
-| 게이트 | 로컬 명령 | CI 상태 |
+| 게이트 | 로컬 명령 | CI 작업 |
 | :--- | :--- | :--- |
-| 타입 검사 | `bun run typecheck` | `Typecheck` 작업 |
-| 스크립트 테스트 | `bun run test` | `Script Tests` 작업 |
-| L3 리뷰 기준선 | `bun scripts/review-baseline.ts --quiet` | 로컬 결정적 기준선; L0 전용 검사는 명시적으로 N/A |
+| 타입 검사 | `bun run typecheck` | `Typecheck`(문서 링크·ABAP 동등성 검증도 함께 실행) |
+| 스크립트 테스트 | `bun scripts/test-runner.ts all` | `Unit Tests` + `Unit Tests (os)` 매트릭스(windows/macos 구간) |
 | 문서 감사 | `bun scripts/audit.ts` | `Documentation Audit` 작업 |
-| 링크 검증 | `bun scripts/validate-docs-links.ts --all` | 문서를 변경한 뒤 로컬에서 실행 |
-| 시크릿 스캔 | `gitleaks git --no-banner` | `Secret Scan` 작업 |
+| 링크 검증 | `bun scripts/validate-docs-links.ts --all` | `Typecheck` 작업 단계 |
+| ABAP 플랫폼 동등성 | `bun scripts/validate-abap-platform-parity.ts` | `Typecheck` 작업 단계 |
+| 의존성 감사 | `bun scripts/dependency-audit.ts` | `Dependency Audit` 작업 |
+| 시크릿 스캔 | `gitleaks git --no-banner` | `Secret Scan` 작업(다이제스트 고정 gitleaks 이미지) |
 
-CI는 Bun `1.4.2`를 고정해 사용하며, Typecheck 및 Script Tests 게이트는
-ubuntu/windows/macos 매트릭스로 실행되고, 시크릿 스캔 작업은 다이제스트로 고정된
-gitleaks 이미지를 사용합니다. 이 표는 구성된 게이트를 설명하며 GitHub Actions 실행이
-이미 관찰되었음을 주장하지 않습니다.
+CI는 Bun `1.4.x` 마이너 라인에 고정되어 있습니다. 이 표는 구성된 게이트를 설명하며
+GitHub Actions 실행이 이미 관찰되었음을 주장하지 않습니다.
 
 SAP 측에서는 모든 소스 쓰기(`SAP(action=edit)`/`SAP(action=create)`) 이후 [Post-Write Mandatory
 Chain](skills/post-write-chain/SKILL.md)을 통해 동일한 규율이 적용됩니다:
@@ -246,4 +267,4 @@ ATC(`SAP(action=test, type=atc)`, Priority-1 발견 0건).
 
 ---
 
-*Harness Engineering 팀이 유지 관리 | 최종 업데이트: 2026-10-13*
+*Harness Engineering 팀이 유지 관리 | 최종 업데이트: 2026-11-29*
