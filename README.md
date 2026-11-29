@@ -1,5 +1,5 @@
 ---
-content_hash: 86837b4cab163b383b44df0924a60fef44332b0a6ab20bb1dde93f76f652bfb7
+content_hash: d21e8c51049a7c21d5fed100cc78276ac1dcd9bea15a83b4a502b8d6626aef77
 ---
 # Harness Engineering for SAP ABAP
 
@@ -19,6 +19,14 @@ Key principles of Harness Engineering include:
 - **Document-First Approach**: All architectural decisions, workflows, and business rules are documented before any code is written.
 - **Role-Based Collaboration**: Tasks are delegated to specialized agents (PM, Analysts, Developers, Architects) operating under a unified governance model, much like a human software engineering team.
 - **Repository as a Brain**: While ABAP source code resides directly within the SAP system, this repository tracks the **intelligence, logic, and architectural framework** (the Harness) used by AI agents to manage the SAP environment.
+
+## What's New (2026-11)
+
+- **Template platform upgrades landed in-wave**: v0.27.0 → 0.30.0 → 0.31.0 → 0.32.2 (latest: 2026-11-28 nightly sync of core scripts and common skill mirrors).
+- **CI stability**: variant-hash resolution now derives from the checkout's own `variant.json`, fixing standalone-checkout PR audits.
+- **6 phantom-deleted common skill docs restored** (upgrade-wave tombstone gate resolution, #251).
+- **`.mcp.json` graft entry retired**; `abap` / `abap-docs` / `sap-docs` / `trail` preserved under the parity gate.
+- **Stale `/meeting` command stubs removed** (command retired 2026-09-26).
 
 ---
 
@@ -52,7 +60,7 @@ Eight surfaces are supported. Every one routes the `abap` MCP server through the
 | Antigravity IDE / CLI | `.agents/mcp.json` ([setup](docs/platform-setup/antigravity.md); CLI pending on-device verification) |
 | Hermes Agent | `~/.hermes/config.yaml` (user-level; template `config/platforms/hermes-mcp.example.yaml`, [setup](docs/platform-setup/hermes.md)) |
 
-Slash commands have one source, `config/commands/*.md`; run `bun scripts/render-commands.ts` to regenerate the per-platform copies. Verify routing and parity with `bun scripts/validate-platform-parity.ts`. Full matrix: [docs/tooling-matrix.md](docs/tooling-matrix.md).
+Slash commands have one source, `.claude/commands/*.md` (19 commands, including per-module `/sap-sd` … `/sap-le` entry points); run `bun scripts/render-commands.ts` to regenerate the per-platform copies. Verify routing and parity with `bun scripts/validate-abap-platform-parity.ts`. Full matrix: [docs/tooling-matrix.md](docs/tooling-matrix.md).
 
 ## SAP Safety and Approvals
 
@@ -104,6 +112,18 @@ AI agents operate under a **PM-led Governance** model, categorized into two stra
 
 For detailed roles, trigger keywords, and handoff protocols, see [AGENTS.md](AGENTS.md).
 
+## Capabilities (Skills)
+
+50 skills are installed; the auto-generated index with one-line descriptions is [skills/SKILLS.md](skills/SKILLS.md). Highlights:
+
+| Group | Skills | Purpose |
+| :--- | :--- | :--- |
+| SAP module analysts | `sap-sd`, `sap-mm`, `sap-fi`, `sap-co`, `sap-pp`, `sap-le` | Per-module process knowledge backing the six module analysts and `/sap-*` commands. |
+| ABAP core workflow | `abap-dev`, `abap-code-review`, `post-write-chain`, `fiori-rap-dev` | Development workflow and QA chains, review, the mandatory post-write verification chain, and Fiori/RAP development. |
+| SAP operations | `performance-tuning`, `dump-monitor`, `accessibility-audit` | Trace/SQL-trace performance analysis, ABAP dump health checks, Fiori accessibility testing. |
+| Process and governance | `sync`, `project-review`, `ci-triage`, `gateguard`, `security-scan`, `decision-record`, `evidence-ledger`, `meeting-facilitation`, `team-builder` | Delivery pipeline, reviews, gate triage, security scanning, decision and evidence records. |
+| Content and i18n | `translate`, `i18n-audit`, `i18n-formatting`, `i18n-layout`, `i18n-locale-config`, `documentation-writing`, `api-documentation`, `explain-me` | Bilingual docs (EN/KO), localization audits, and report generation. |
+
 ## Core Documentation
 
 | File | Purpose |
@@ -116,6 +136,8 @@ For detailed roles, trigger keywords, and handoff protocols, see [AGENTS.md](AGE
 | **[deliverables/index.md](deliverables/index.md)** | Requirements Traceability Matrix (RTM) — Stage 1–5 tracking for every requirement. |
 | **[SECURITY.md](SECURITY.md)** | Vulnerability reporting and the MCP-driven SAP access threat model. |
 | **[docs/tooling-matrix.md](docs/tooling-matrix.md)** | 8-platform matrix: configs, dispatch, hooks, deny rules. |
+| **[skills/SKILLS.md](skills/SKILLS.md)** | Auto-generated index of all 50 installed skills. |
+| **[scripts/SCRIPTS.md](scripts/SCRIPTS.md)** + **[scripts/co-abap/SCRIPTS.md](scripts/co-abap/SCRIPTS.md)** | Registered script fleet (common + variant-local) with versions and layers. |
 | **[memory/MEMORY.md](memory/MEMORY.md)** | Index of development history and architectural decisions. |
 
 ## Operational Workflow
@@ -142,7 +164,7 @@ For the detailed execution sequence, see [AGENTS.md § Collaborative Workflow](A
 New functional scope gets a formal Requirements Traceability Matrix entry automatically:
 
 ```bash
-bun scripts/new-requirement.ts "New Pricing Rule" --module SD --owner "SD Analyst"
+bun scripts/co-abap/new-requirement.ts "New Pricing Rule" --module SD --owner "SD Analyst"
 # Scaffolds deliverables/REQ-NNN-slug/ (01_srs.md, 05_unit_test_plan.md, 06_release_report.md)
 # and registers the RTM row (Stage 1 / Draft)
 ```
@@ -192,27 +214,26 @@ Run this deterministic local closeout baseline:
 
 ```bash
 bun run typecheck
-bun run test
-bun scripts/review-baseline.ts --quiet
+bun scripts/test-runner.ts all
 bun scripts/audit.ts
 bun scripts/validate-docs-links.ts --all
+bun scripts/validate-abap-platform-parity.ts
 gitleaks git --no-banner
 git diff --check
 ```
 
-| Gate | Local command | CI status |
+| Gate | Local command | CI job |
 | :--- | :--- | :--- |
-| Typecheck | `bun run typecheck` | `Typecheck` job |
-| Script tests | `bun run test` | `Script Tests` job |
-| L3 review baseline | `bun scripts/review-baseline.ts --quiet` | Local deterministic baseline; L0-only checks are explicit N/A |
-| Documentation audit | `bun scripts/audit.ts` | `Documentation Audit` job |
-| Link validation | `bun scripts/validate-docs-links.ts --all` | Run locally after documentation changes |
-| Secret scan | `gitleaks git --no-banner` | `Secret Scan` job |
+| Typecheck | `bun run typecheck` | `Typecheck` (also runs docs-link and ABAP parity validation) |
+| Script tests | `bun scripts/test-runner.ts all` | `Unit Tests` + `Unit Tests (os)` matrix (windows/macos legs) |
+| Documentation audit | `bun scripts/audit.ts` | `Documentation Audit` |
+| Link validation | `bun scripts/validate-docs-links.ts --all` | `Typecheck` job step |
+| ABAP platform parity | `bun scripts/validate-abap-platform-parity.ts` | `Typecheck` job step |
+| Dependency audit | `bun scripts/dependency-audit.ts` | `Dependency Audit` |
+| Secret scan | `gitleaks git --no-banner` | `Secret Scan` (digest-pinned gitleaks image) |
 
-CI uses pinned Bun `1.4.2`; the Typecheck and Script Tests gates run on an
-ubuntu/windows/macos matrix, and the secret-scan job uses a digest-pinned gitleaks image.
-The table describes configured gates and does not assert that a GitHub Actions run has
-been observed.
+CI pins Bun to the `1.4.x` minor line. The table describes configured gates and does not
+assert that a GitHub Actions run has been observed.
 
 SAP-side, the same discipline applies after every source write (`SAP(action=edit)`/`SAP(action=create)`) via the
 [Post-Write Mandatory Chain](skills/post-write-chain/SKILL.md): syntax check (`SAP(action=analyze, type=syntax_check)`) → unit tests (`SAP(action=test)`) →
@@ -243,4 +264,4 @@ See [LICENSE](LICENSE) for details.
 
 ---
 
-*Maintained by the Harness Engineering Team | Last Updated: 2026-11-12*
+*Maintained by the Harness Engineering Team | Last Updated: 2026-11-29*
