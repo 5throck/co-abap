@@ -1,6 +1,8 @@
 ## [Unreleased]
 - **[2026-11-30]**: docs(readme): README section completion per docs-audit punch item P1-11 and variant-contract §README Standard — new **Testing and CI** section (CI entry points + cross-reference to the Quality Gates gate table; no duplication) and new **Documentation Map** section (docs/ tree organized by area: context, usage, setup, ABAP practice, workflow, governance, countries/standards, registries) in README.md and README_ko.md, closing the two gaps the co-news reference README has and this repo lacked. Content-only; no scripts or configuration touched.
 
+
+- **[2026-11-30]**: chore(repo): lockfile settle + env sample completeness (fleet hygiene) — bun.lock/package.json settle to the merged bump versions (js-yaml ^5.5.0, bun-types ^1.4.5, transitive argparse 3.0.4, undici-types regroup); .env.sample documents the six shared Korea public-data keys (country-scoped:KR block, provenance Projects/co-newbiz/.env.sample).
 - **[2026-11-27]**: chore(upgrade): template sync v0.31.0 (34 file(s) delivered; engine-scaffolded — edit or merge before commit; see templates/CHANGELOG.md v0.31.0)
 
 - **[2026-11-13]**: chore(upgrade): template 0.30.0 refresh delivery — codex hooks wiring, hook-target/CI-ref gates, parity surface coverage, lifecycle-record tooling (#1991/#1993/#1994 family)
