@@ -1,31 +1,56 @@
 {
   "schemaVersion": 2,
-  "timestamp": "2026-11-29T18:17:59.239Z",
+  "timestamp": "2026-11-30T23:18:03.027Z",
   "project": "co-abap",
   "templateVersion": "0.32.2",
-  "templateSha": "3fd3e18bef97bc78be988ed3593856e608ed60d6",
-  "baseSha": "c1e5b152cd6c26f3f933c59a3fe3ae6b8d1ba18b",
+  "templateSha": "01f9afdec823e0e350cf3fb3571a54259892f7cb",
+  "baseSha": "7ccba6ac9c55fa4f4421b3c7aae6a5a8f3ef991b",
   "files": [
-    "docs/README.template.md",
-    "docs/README_ko.template.md",
-    "docs/clean-abap-checklist.md",
-    "docs/context.md",
+    ".env.sample",
+    ".github/workflows/ci.yml",
     "scripts/SCRIPTS.md",
-    "scripts/audit.ts",
-    "scripts/co-abap/SCRIPTS.md",
-    "scripts/dev-sync.ts",
-    "scripts/external-deps.ts",
-    "scripts/helpers/memory-union-verify.ts",
-    "scripts/helpers/ticket-drift.ts",
-    "scripts/lib/external-deps.ts",
-    "scripts/lib/snapshot-freshness.ts",
+    "scripts/agent-verify.ts",
+    "scripts/bootstrap-stages.ts",
+    "scripts/dependency-audit.ts",
+    "scripts/dispatch-serial.ts",
+    "scripts/generate-ide-rules.ts",
+    "scripts/generate-version-manifest.ts",
+    "scripts/graph-delta-log.ts",
+    "scripts/handbook/check-external-links.ts",
+    "scripts/handbook/check-structure.ts",
+    "scripts/handbook/deploy-handbook.ts",
+    "scripts/handbook/handbook-doctor.ts",
+    "scripts/handbook/update-footers.ts",
+    "scripts/helpers/context-sections.ts",
+    "scripts/helpers/extends-validator.ts",
+    "scripts/helpers/l0-ref-policy.ts",
+    "scripts/helpers/merge-frontmatter.ts",
+    "scripts/hooks/gateguard-fact-force.ts",
+    "scripts/lib/pipeline-state.ts",
+    "scripts/lib/platform-context.ts",
     "scripts/lib/upgrade-policy.ts",
-    "scripts/lifecycle-sync-audit.ts",
-    "scripts/test-runner.ts",
+    "scripts/migrate-quality-gates.ts",
+    "scripts/normalize-registry-provenance.ts",
+    "scripts/render-pdf-deck.ts",
+    "scripts/sync-md.ts",
+    "scripts/tests/apply-handbook-theme.test.ts",
+    "scripts/tests/check-structure.test.ts",
+    "scripts/tests/deploy-readme-patch.test.ts",
+    "scripts/toolchain-check.ts",
+    "scripts/validate-decisions.ts",
+    "scripts/validate-docs-links.ts",
+    "scripts/validate-pm-extends.ts",
     "scripts/validate-templates.ts",
+    "scripts/verify-platform-lifecycle.ts",
+    "scripts/verify-skill-graph.ts",
     "template-version.txt"
   ],
   "baselines": {
+    ".env.sample": {
+      "hash": "cc6963990433b25950f1f1b066e8eaadb266e1d97b467168be7ea25a76806a55",
+      "templateVersion": "0.32.2",
+      "blob": "7458a1a92de958e04cab664bd2988e43fd1ca907"
+    },
     ".githooks/commit-msg": {
       "hash": "6375ca75a1fa6cf1547835b64f2b36c549b4faf4aa4aab0fccc4e88e06451f54",
       "templateVersion": "0.32.2",
@@ -91,21 +116,6 @@
       "templateVersion": "0.32.2",
       "blob": "fdabef16723e0e4896286f7a42c80dfd76ada228"
     },
-    "docs/README.template.md": {
-      "hash": "2f8604606d77f706e03696df72d4490dcafc4a637216f8b73d1c4032304ae588",
-      "templateVersion": "0.32.2",
-      "blob": "47503ee827be6ca9f991315af74a98787b2f03e9"
-    },
-    "docs/README_ko.template.md": {
-      "hash": "d6aee37557bc4f08a35b33467b7a0909f610193331caccd0ac353e30ccc7a1b0",
-      "templateVersion": "0.32.2",
-      "blob": "d7d662e9a96b333845020f6f314afcfb0987ad3e"
-    },
-    "docs/clean-abap-checklist.md": {
-      "hash": "d4ed56137b5a4321c388202a75e23a7b4e93cb5d766863687e324831c4d56e26",
-      "templateVersion": "0.32.2",
-      "blob": "78ece19195f8298cc67a6ee6eadef9c45eefa074"
-    },
     "docs/co-abap.context.md": {
       "hash": "70d9530f87eb582d6d8051a75e85e24dd0fdc7f065a0646f4f218f2f89d07d66",
       "templateVersion": "0.32.2",
@@ -125,6 +135,192 @@
       "hash": "6424d80604638ae56523d66a6a3447b3bb14ec249afb20d2fe70f75bca30f87d",
       "templateVersion": "0.32.2",
       "blob": "dc6dd2e84dd1ad63b77bbdde06e6ff63eeb2151e"
+    },
+    "scripts/agent-verify.ts": {
+      "hash": "2a552287f0c21476737f59a23ea3026d520c2c9961ea2de8559d161d6dabc7cc",
+      "templateVersion": "0.32.2",
+      "blob": "686a088387b42739674dd7c3c72034080aeb3225"
+    },
+    "scripts/bootstrap-stages.ts": {
+      "hash": "0d09e4544a4c3c8cf3752e26ca00ffea792581cc3f7a6569a2ad165d6aaf8929",
+      "templateVersion": "0.32.2",
+      "blob": "8fe41dc5d544e83e60e6e20fa10281ce9724e229"
+    },
+    "scripts/dependency-audit.ts": {
+      "hash": "0ddfcb0e6c16ccc723f6568d189f8687574dcd479a3309580d9e15199aaacdc0",
+      "templateVersion": "0.32.2",
+      "blob": "5fe15f4717b78909cdcd2114c91d7ef5f2c538c5"
+    },
+    "scripts/dispatch-serial.ts": {
+      "hash": "088cb53250d68700091a984981b84c19437b17412c467e09ad8f9bdf65f98a05",
+      "templateVersion": "0.32.2",
+      "blob": "c4eed639c4519d1a97a07bc2e68e92e137d5002d"
+    },
+    "scripts/generate-ide-rules.ts": {
+      "hash": "0857cf0d3ed032ce390398b334751886b4bbf917f0c42f85a61adfaa9f28d9a6",
+      "templateVersion": "0.32.2",
+      "blob": "d6663374727c770d3e7b0416e35ea2db1dfd6d0d"
+    },
+    "scripts/generate-version-manifest.ts": {
+      "hash": "4533881e229fbeac4d88bfe51c68068b0d60dd1335c379bf0b7884badf85993a",
+      "templateVersion": "0.32.2",
+      "blob": "ebd69c8b7348735dc71e1f97f7c7f98708ad18ba"
+    },
+    "scripts/graph-delta-log.ts": {
+      "hash": "c29472ef63d962577c1fdc8c757e2195a76c60722214c4c7faccee94c4888378",
+      "templateVersion": "0.32.2",
+      "blob": "83e0f292b563d84be76269449ed3d3aa6ed4f56c"
+    },
+    "scripts/handbook/check-external-links.ts": {
+      "hash": "be104b319768fa929930d1d425568643685af88dab2cf705c246f64fd7244f05",
+      "templateVersion": "0.32.2",
+      "blob": "b8c93915431482ef3a7876a65ac574bee17d48e9"
+    },
+    "scripts/handbook/check-structure.ts": {
+      "hash": "951190f823f9778d17ef98479c8173eda69df769fc154c5f46627e0571a33dd3",
+      "templateVersion": "0.32.2",
+      "blob": "a21a8a164968ffd153636a257b9e816f62d64c15"
+    },
+    "scripts/handbook/deploy-handbook.ts": {
+      "hash": "15383f2b70bcdef011323a0116419d676e89c5c460e4b88ac1677ad810c94e16",
+      "templateVersion": "0.32.2",
+      "blob": "cf76cca25211467202fef7b98c19427f9100d5c9"
+    },
+    "scripts/handbook/handbook-doctor.ts": {
+      "hash": "eb7b1b55128b2094174f58bf2b45c498d8b446f843b74f5f3d9d9278c084c757",
+      "templateVersion": "0.32.2",
+      "blob": "33cb8bfc0048f593b8147ba31b5cbc5214468d0e"
+    },
+    "scripts/handbook/update-footers.ts": {
+      "hash": "f0f84f430f34d385ccb2a902e349f1dff5cb502636017960025728615e93a056",
+      "templateVersion": "0.32.2",
+      "blob": "06e18f93cb0cb39a013dfff38f875c1bc13ed511"
+    },
+    "scripts/helpers/context-sections.ts": {
+      "hash": "6ceb6d82db548f22ab570a33c258c36b17733baa27f94969a5979b661322e553",
+      "templateVersion": "0.32.2",
+      "blob": "d55354aa385afd2a7f1db39440bc7acf28376a41"
+    },
+    "scripts/helpers/extends-validator.ts": {
+      "hash": "a6f2ccdbe2e420b47475e090f09fcbd83f3db684ced555425565dcc13ccc1553",
+      "templateVersion": "0.32.2",
+      "blob": "41849970ce55723f41870144a9b937a7c42bd9e2"
+    },
+    "scripts/helpers/l0-ref-policy.ts": {
+      "hash": "d685b2c1741d5a4520d4af834c8d25f633029a267358fb3571794bd8bb2e95b3",
+      "templateVersion": "0.32.2",
+      "blob": "dbd8954ed006dab714b2f9eea4b4e4748c9d1e01"
+    },
+    "scripts/helpers/merge-frontmatter.ts": {
+      "hash": "82c493ad9033e759b105f92400e58be714e54b9d2f0e61ece3d66b83545188d3",
+      "templateVersion": "0.32.2",
+      "blob": "bfc1441cb2ac015b683bd062227ef566f4e61246"
+    },
+    "scripts/hooks/gateguard-fact-force.ts": {
+      "hash": "bd17ecb2154a14a07176fddbb8adf2fbece5842b0e9eef532ab9667bd7319165",
+      "templateVersion": "0.32.2",
+      "blob": "6a44a3cfa95eced9d52411746d8549e5d29df672"
+    },
+    "scripts/lib/pipeline-state.ts": {
+      "hash": "7e335562ffb591e6e2fac7a275f4f6bbe54f88ac92d7f554c0333b40c8a7c1b6",
+      "templateVersion": "0.32.2",
+      "blob": "f1476d318716657baea9b15e4c65ac584449f045"
+    },
+    "scripts/lib/platform-context.ts": {
+      "hash": "6df26904a6aa7a120530a5fbfe5c2ee0f8e315f8c73dfc225ce09092a99a7b90",
+      "templateVersion": "0.32.2",
+      "blob": "8cfce3aa024cd1e8d213316d694f407f4ec1b9c5"
+    },
+    "scripts/lib/upgrade-policy.ts": {
+      "hash": "176f913da3e201b7d870abcc186ab02965baa807c3b35e085e23559943131acd",
+      "templateVersion": "0.32.2",
+      "blob": "e90d7b241c53ebd3dc00a4af60306af38c103789"
+    },
+    "scripts/migrate-quality-gates.ts": {
+      "hash": "37b8f42712fa1e074ff7ab3d0171f0586b15aa652889181bbb8f3c54cd9945b5",
+      "templateVersion": "0.32.2",
+      "blob": "9c03e2402b2450541a6abf205870d03eeefe2c1c"
+    },
+    "scripts/normalize-registry-provenance.ts": {
+      "hash": "2a3163a7bfac19dfa709e20c39fe46acfb0472108819b5d2978e6ab03f9fa3a9",
+      "templateVersion": "0.32.2",
+      "blob": "310a2d0b0904b6f4b8d5a8d381375d684dc21921"
+    },
+    "scripts/render-pdf-deck.ts": {
+      "hash": "b650fc53ba3e8823622a732bb3b7f3ac1e22e5b5e247e7e8e82893414504c2db",
+      "templateVersion": "0.32.2",
+      "blob": "6ad9af646e32f3d0ad620dd54ca1978292c9a5b9"
+    },
+    "scripts/sync-md.ts": {
+      "hash": "b3b78df68bd71598f6b7dc3c957ae8ee91fb1471b5efe4dba06112cd615ce206",
+      "templateVersion": "0.32.2",
+      "blob": "8744766a27cc571d176f04e331ed059cc1b1d32d"
+    },
+    "scripts/tests/apply-handbook-theme.test.ts": {
+      "hash": "2aaffcf96fa65699c09e4c0231d8e31cbc128d7c36c494f8cebd6c7df1209ba3",
+      "templateVersion": "0.32.2",
+      "blob": "c51ca3ad7f9708939ef40e18effb848220a082cf"
+    },
+    "scripts/tests/check-structure.test.ts": {
+      "hash": "da4a65ea46847590487a8a43d8a327eb98c1ff51980a97b0c3bdcdeb1487bac7",
+      "templateVersion": "0.32.2",
+      "blob": "2088401e6f4f2b1e875ff07ff199c51a75ca1a0f"
+    },
+    "scripts/tests/deploy-readme-patch.test.ts": {
+      "hash": "8f63f85bcf00978be1bb5cb3ea8de910600acf3778df06dc435bd9f3e2e00ef4",
+      "templateVersion": "0.32.2",
+      "blob": "b513d438b65a774763aa218cf59b654ef406e6b7"
+    },
+    "scripts/toolchain-check.ts": {
+      "hash": "942ac56c6062dd8932114ed9cdc24293ec1e8b5c86aab9599db5b734faf258a0",
+      "templateVersion": "0.32.2",
+      "provenance": "vintage",
+      "blob": "5bcda1d6f6fe43f71ecf897af6a6849ad8773f2f"
+    },
+    "scripts/validate-decisions.ts": {
+      "hash": "73aeb9c040a56d23ef174d9787cb286f8881fdb9b08c08c55d182b4e176a51c0",
+      "templateVersion": "0.32.2",
+      "blob": "d608437034fd556d9c8ded672cc2fb09d2b41aa6"
+    },
+    "scripts/validate-docs-links.ts": {
+      "hash": "2fe7b87cb9535659d916ddab502b112514a11ef00dba4ce6509dcbb00fe623c5",
+      "templateVersion": "0.32.2",
+      "blob": "50ce714b29e90687e4d48389146d775741d7debd"
+    },
+    "scripts/validate-pm-extends.ts": {
+      "hash": "b9f62dbc19df588ff487ed7d3ba498ad5dc70c956bf2d468cb2d2f026990c03b",
+      "templateVersion": "0.32.2",
+      "blob": "4451f588a7ec9c69965d58f5405bcf903cbf0f3f"
+    },
+    "scripts/validate-templates.ts": {
+      "hash": "7130a387285d97cfea766d0a27b1b28ad3381c6805f9f14f385a533a090d2f0e",
+      "templateVersion": "0.32.2",
+      "blob": "5452ce6ba5a16464c57256775c9b2cac8af05e83"
+    },
+    "scripts/verify-platform-lifecycle.ts": {
+      "hash": "b89f596615ee4e9ad67337f96f3bf1ac32b1c57ab9e23e975a31bc9ca70ccffc",
+      "templateVersion": "0.32.2",
+      "blob": "865664ee1c52a5bfa0ee2af8cc319c9d0e9a69f1"
+    },
+    "scripts/verify-skill-graph.ts": {
+      "hash": "9884ede4de3b14ca50a5e8b8b4c197951ea2ca096a98293cde2d9bf454c93690",
+      "templateVersion": "0.32.2",
+      "blob": "330d90bfbbc0cc491852a84116bdeee0fa77c644"
+    },
+    "docs/README.template.md": {
+      "hash": "2f8604606d77f706e03696df72d4490dcafc4a637216f8b73d1c4032304ae588",
+      "templateVersion": "0.32.2",
+      "blob": "47503ee827be6ca9f991315af74a98787b2f03e9"
+    },
+    "docs/README_ko.template.md": {
+      "hash": "d6aee37557bc4f08a35b33467b7a0909f610193331caccd0ac353e30ccc7a1b0",
+      "templateVersion": "0.32.2",
+      "blob": "d7d662e9a96b333845020f6f314afcfb0987ad3e"
+    },
+    "docs/clean-abap-checklist.md": {
+      "hash": "d4ed56137b5a4321c388202a75e23a7b4e93cb5d766863687e324831c4d56e26",
+      "templateVersion": "0.32.2",
+      "blob": "78ece19195f8298cc67a6ee6eadef9c45eefa074"
     },
     "scripts/audit.ts": {
       "hash": "19149deea0f6ec241c6330eaf78d7b217cef4d2a3d30eace7d0d2dfd60d8c9aa",
@@ -161,11 +357,6 @@
       "templateVersion": "0.32.2",
       "blob": "24d46373f2d687eb655323a18ddaf8dc5f9e74a0"
     },
-    "scripts/lib/upgrade-policy.ts": {
-      "hash": "9ed55807818529f7b184f951ddad00bbcfef36dca604a1a72f7b811ba42ca054",
-      "templateVersion": "0.32.2",
-      "blob": "c946aa0ef2dba4958c0b3a2e70c0eb3dd7675208"
-    },
     "scripts/lifecycle-sync-audit.ts": {
       "hash": "620b6aa951a09a312c68493b3d7ea61e15fec228339018147533e111473c0b8a",
       "templateVersion": "0.32.2",
@@ -175,11 +366,6 @@
       "hash": "95accd61223cfd8d2e9704ba1b27b5557f67de4a0e95f2c845529bc2209bce86",
       "templateVersion": "0.32.2",
       "blob": "5dcc1862b580949fd7fe34d145b43b31e02ba6af"
-    },
-    "scripts/validate-templates.ts": {
-      "hash": "8ee9fe4dfec1a8eb7f9e3b8cf980de660ee611eb18c22583b491d5c2eb7e01a8",
-      "templateVersion": "0.32.2",
-      "blob": "3c1bd483375dcf93478554998f507019297f5f9c"
     },
     "docs/workspace-schema.json": {
       "hash": "d0671bb4878895d7fe1edf2f21a160541dc307750cf6fdf36cb41f9b49ce89ba",
@@ -226,11 +412,6 @@
       "templateVersion": "0.32.2",
       "blob": "7a5d0a9864cba352f555af3da87dfae9a7df845f"
     },
-    "scripts/validate-decisions.ts": {
-      "hash": "b261a561aad281fecf8cb4b160fe7a81ca75188cd3be543b7d77d6d47623906d",
-      "templateVersion": "0.32.2",
-      "blob": "a6adaa9f9aa77a1b9d848c024d96720c223cf55a"
-    },
     "skills/explain-me/references/PLATFORM_HARNESS.md": {
       "hash": "1435fd6284dde6c38ddc2940b505fe1348c17a328ea75b78a0134089235d793c",
       "templateVersion": "0.32.2",
@@ -245,11 +426,6 @@
       "hash": "63fbc3795a30d796b38614629cb2f7edd44316f302733a8a7fb6c510d852d10e",
       "templateVersion": "0.31.0",
       "blob": "99d9c45f7f67a7f3a04db634f507aa9522355a53"
-    },
-    "scripts/generate-version-manifest.ts": {
-      "hash": "af0219f27f782ae581cf9a58a487a1703dc67d1b8aac12c1bd19b12ac90a0e2d",
-      "templateVersion": "0.31.0",
-      "blob": "f7ef09b816338928ed3ede30f6e1f210de90329e"
     },
     "scripts/helpers/local-patch-scan.ts": {
       "hash": "8c2b7c51574c0d8cadfafc0c0f2f13c6f93650c082e8a0062e47937e83e98425",
@@ -316,11 +492,6 @@
       "hash": "c6cee252304307b6484edd45718c51141f4683836aaad8c10dc178f5a5eb3456",
       "templateVersion": "0.30.0",
       "blob": "b63b7a9aa5cc82bf1237b44b55bd2c01b5502942"
-    },
-    "scripts/dependency-audit.ts": {
-      "hash": "932ff3e9c875dacfcd1555a2bfe0bf0c7b925d66ad017c193f2fb0b37c174e1a",
-      "templateVersion": "0.30.0",
-      "blob": "eca15c471f30a1aab79f6aface7dab1403c2ba5d"
     },
     "scripts/lib/git-aware-scan.ts": {
       "hash": "7672397211679bf7dd05a6dca754791d3633a50072de479998ff4f4239961000",
@@ -404,11 +575,6 @@
       "templateVersion": "0.30.0",
       "blob": "ac95fb0865a2c898ecde97f81dd974db86f5418e"
     },
-    "scripts/handbook/check-external-links.ts": {
-      "hash": "7d9b37349a794e85e6eb295d8b4b3009f440027a4f9c45d5dabec7d5f0b8ce38",
-      "templateVersion": "0.30.0",
-      "blob": "15ff87853f28c1a2e452da1b49ff0928938b6343"
-    },
     "scripts/handbook/check-generated-content.ts": {
       "hash": "515fcc503f44834104e119206f6910e53dccaa06baa3269255c71954f4250842",
       "templateVersion": "0.30.0",
@@ -418,11 +584,6 @@
       "hash": "b1e0c7fbf0c95750f08ebc068c942a4394b3c6e3788d79f4fecc44b7ce4fb815",
       "templateVersion": "0.30.0",
       "blob": "4d0240f13c4a0af3446303e3a573464fad65768d"
-    },
-    "scripts/handbook/update-footers.ts": {
-      "hash": "d6aaf5d2b80e75bcca6b40ed4ee221a753bfe4bac279ac506b5aec3995cfa88b",
-      "templateVersion": "0.30.0",
-      "blob": "354d3c9f6dac755376a6dfcec921539668e578d8"
     },
     "scripts/helpers/adoption-provenance.ts": {
       "hash": "0bc4f52ab132de3cbec4c6faad17ff36956d15ef7dffb1f2322fe3a1d4af2e40",
@@ -720,11 +881,6 @@
       "templateVersion": "0.30.0",
       "blob": "6787f832bd6869d260d03f85b69a248ea0eeb4e7"
     },
-    "scripts/helpers/l0-ref-policy.ts": {
-      "hash": "f7e91ad5d0dba919d710fd966f9901f6a51a15538bf4d56db30a590fb26d15a0",
-      "templateVersion": "0.30.0",
-      "blob": "96290813f055e8d1646a23918000951f98fe6776"
-    },
     "scripts/lib/encoding-utils.ts": {
       "hash": "3fa3524ca76e1f8651aecc39822e24f86994b72454602274328e7dec71cacce6",
       "templateVersion": "0.30.0",
@@ -846,23 +1002,11 @@
       "provenance": "vintage",
       "blob": "3e50983963f9be7837ce379705ce6a3d5dde7c3b"
     },
-    "scripts/agent-verify.ts": {
-      "hash": "72b1f885cc326f6e849da8d892874da72fea310f9f3be931bbb4b77419278752",
-      "templateVersion": "0.30.0",
-      "provenance": "vintage",
-      "blob": "4cea93b522845341637cbe573192f30396df50bf"
-    },
     "scripts/analyze-git-history.ts": {
       "hash": "05e12de7a258e72776937c421159a94ed5101078dbce0be9bb2d52cd54d71b1a",
       "templateVersion": "0.30.0",
       "provenance": "vintage",
       "blob": "293744e3d3b5e38714a1806ccb817366cbdab721"
-    },
-    "scripts/bootstrap-stages.ts": {
-      "hash": "77d207bf7476edb53d7b9e921cf95c1b70d5776c0cfaadfbe4de49e630829fa3",
-      "templateVersion": "0.30.0",
-      "provenance": "vintage",
-      "blob": "884e43e2b0593aee269bb92ddd38d572d2aa1acd"
     },
     "scripts/changelog-normalize.ts": {
       "hash": "407f65b4de092c592905c4cbb1b476ec6b3327e6a52b798148e4cf84f6288a9b",
@@ -898,28 +1042,10 @@
       "templateVersion": "0.30.0",
       "blob": "919e068952d47325493d76a547ff6c2391ef2b82"
     },
-    "scripts/dispatch-serial.ts": {
-      "hash": "fb4bcda3b1e24e4bdaff8072300ee3dd764f1cef91e926e8d4b7d7f42ac93744",
-      "templateVersion": "0.30.0",
-      "provenance": "vintage",
-      "blob": "fa8c29009879d3863469c1f6b5adebbfd1695ec2"
-    },
     "scripts/evidence-backport-scan.ts": {
       "hash": "1333bfaa91cfbe98f82187e7659c3eaf964cd66770e7af4e616688727fad2690",
       "templateVersion": "0.30.0",
       "blob": "d77e8e11baf34b74408f437837da24ddebc20d32"
-    },
-    "scripts/generate-ide-rules.ts": {
-      "hash": "23ca97e31c8a9485655164a825682f2eb56a7a88586ce4d6f93b22efd1e474fe",
-      "templateVersion": "0.30.0",
-      "provenance": "vintage",
-      "blob": "67b243ebdd3a292500682b7c06d34e344035c81c"
-    },
-    "scripts/graph-delta-log.ts": {
-      "hash": "9d8bd9d650fec25414cdd589584be3b31ad60356b7657a9fa05e2d2a19da3b8b",
-      "templateVersion": "0.30.0",
-      "provenance": "vintage",
-      "blob": "307581716efcfde0b53a9cd03a826aec8d882d6a"
     },
     "scripts/handbook/check-a11y.ts": {
       "hash": "3b2ea624a1f86ce7b08549ad97db672617e2543686dc1d026e81d62610b6b925",
@@ -963,35 +1089,17 @@
       "provenance": "vintage",
       "blob": "ad57b7082f4f513b070ade7676fc5179d3ed96e7"
     },
-    "scripts/handbook/check-structure.ts": {
-      "hash": "b93cc9172e0cc49b25724b3be1e01165b92cabee4621a7dee44b4353cfbdb959",
-      "templateVersion": "0.30.0",
-      "provenance": "vintage",
-      "blob": "4df767b50d289b795b657c531c01073d08d9dc4e"
-    },
     "scripts/handbook/check-tables.ts": {
       "hash": "ad7a1bf6ad082360981c6e9443a6ff5c763c4dbf4c6936352bee39b3c51f3219",
       "templateVersion": "0.30.0",
       "provenance": "vintage",
       "blob": "5b2c1c53616c2b89d00fb9d6010451eef1dd797e"
     },
-    "scripts/handbook/deploy-handbook.ts": {
-      "hash": "38ae856dc9f3767462ca33c21abf4cc91a77187d620f17b2293ef2ea905028ec",
-      "templateVersion": "0.30.0",
-      "provenance": "vintage",
-      "blob": "e849b9c72c29ffd540d63e8ce446299c38d074f9"
-    },
     "scripts/handbook/extract-copycode.ts": {
       "hash": "6dbe71aa7a77fb28a407f87ac2ffcf12b1bcde4b4abcb6cc014220fdbb1e9f47",
       "templateVersion": "0.30.0",
       "provenance": "vintage",
       "blob": "daf35d4a31582cdc3795b9d9610e4606f86fc07d"
-    },
-    "scripts/handbook/handbook-doctor.ts": {
-      "hash": "8a7addc856acd90afa5933174c4f0b4600562d96d4e8a8d1f12c72b312eccd25",
-      "templateVersion": "0.30.0",
-      "provenance": "vintage",
-      "blob": "e618334b663f70778898e4705167703ca13e729d"
     },
     "scripts/handbook/handbook-sync-audit.ts": {
       "hash": "90201547aa4769d3b1942f3d56637c07680eca0137d9b5f81e1f6fd4c8bb14f6",
@@ -1026,22 +1134,10 @@
       "templateVersion": "0.30.0",
       "blob": "264db59c384fea99b0b031dd0d0a5c5fec4344fc"
     },
-    "scripts/helpers/context-sections.ts": {
-      "hash": "bcf971ae07bb14f625c996aed9040a300c7e6df02b6d693e2c27bae493d452e9",
-      "templateVersion": "0.30.0",
-      "provenance": "vintage",
-      "blob": "aeef9676957ca0e2fcfb583e36bfc9448983f693"
-    },
     "scripts/helpers/design-lint-roots.ts": {
       "hash": "729dd4ad3d29c3931ddca902ce9c5f3f14ba373b4a79f92972d6f33dfca24c05",
       "templateVersion": "0.30.0",
       "blob": "6075f34396ba9b80e1812585c698c69025fbc754"
-    },
-    "scripts/helpers/extends-validator.ts": {
-      "hash": "b79b25ea8c37bc76ed778e9f6b5c507de51f27e1ad21905f9ed9326d9de2517e",
-      "templateVersion": "0.30.0",
-      "provenance": "vintage",
-      "blob": "e22abf69e6533f86f250ba4e0af919ea13a5ad86"
     },
     "scripts/helpers/gitleaks-merge.ts": {
       "hash": "2fbe5ac0c7ae1c735a63ae55f0fbc1e4fcd3779015cb83248026ce31360d33b1",
@@ -1076,12 +1172,6 @@
       "templateVersion": "0.30.0",
       "provenance": "vintage",
       "blob": "5fca39f7499ee8fbf169977bc2af1c677b35eed7"
-    },
-    "scripts/helpers/merge-frontmatter.ts": {
-      "hash": "76dd410df03641b20b60e1c1d5bbf33af81276c6dbb4af56b770d77db538e539",
-      "templateVersion": "0.30.0",
-      "provenance": "vintage",
-      "blob": "dda2f5947ed3fbe804bed73a8435a19fa4725529"
     },
     "scripts/helpers/merge-state.ts": {
       "hash": "9aecaf2ea2cce8aa4d2375a71dec1ccd3ddb38c7b5c6864b0c6598ed582c1f23",
@@ -1180,11 +1270,6 @@
       "templateVersion": "0.30.0",
       "blob": "391c706754d5c15d8c3c7371fc3c0a2d93ad92c3"
     },
-    "scripts/hooks/gateguard-fact-force.ts": {
-      "hash": "490a80284a7a5e6a459a27571bf2251af4c75a0658f61f94eacf235cb000cc31",
-      "templateVersion": "0.30.0",
-      "blob": "6f931dd41e8113a6adf579ab7f818c2c58cd63fa"
-    },
     "scripts/hooks/pm-role-bootstrap.ts": {
       "hash": "bed3f174d76c8d332eb634d04aaac3282cf22598da205f69c7981aedad274f54",
       "templateVersion": "0.30.0",
@@ -1275,18 +1360,6 @@
       "provenance": "vintage",
       "blob": "109d5ab2417ba705ebf4bb169058a9d247c7a7e7"
     },
-    "scripts/lib/pipeline-state.ts": {
-      "hash": "ff5327dcc991447f89c34bfd9e444a6a06c3e5cd6b13d253d476c07f7d352019",
-      "templateVersion": "0.30.0",
-      "provenance": "vintage",
-      "blob": "d6a4b1aa44f9feeb6a352c49750be30b13e7c0cf"
-    },
-    "scripts/lib/platform-context.ts": {
-      "hash": "a691390f2ecdecd0ba02ac183a34358bb2af66cea3967a89150316163a1f497b",
-      "templateVersion": "0.30.0",
-      "provenance": "vintage",
-      "blob": "47adf0199e7977a653a920cee07871798fb62a66"
-    },
     "scripts/lib/platform-delivery.ts": {
       "hash": "ee37a7a9da4bf39bfb9a08e0afd26c94b25defc735dd1c24e914686ee910f810",
       "templateVersion": "0.30.0",
@@ -1365,18 +1438,6 @@
       "provenance": "vintage",
       "blob": "1899505652cdb0580fc8e3a0636a35dd13732b0d"
     },
-    "scripts/migrate-quality-gates.ts": {
-      "hash": "b1f7b945aa08fdd7cd8a9d6f432e1d7e04d2a3f2c44eb9c13886c02ea76afc88",
-      "templateVersion": "0.30.0",
-      "provenance": "vintage",
-      "blob": "9738dfcd2d47f4b32f9db7a3ebbe5b95ecbd3274"
-    },
-    "scripts/normalize-registry-provenance.ts": {
-      "hash": "407a1ef312309ecc4fa6a7e829f62a985f6bf32b87ca91e7d2fa9b2f15f3c2f7",
-      "templateVersion": "0.30.0",
-      "provenance": "vintage",
-      "blob": "305ed0b3ba646181977f704a6d44575ffc6cf3a0"
-    },
     "scripts/qa-gate.ts": {
       "hash": "d537b20c161041396f2e4274c23f70bfae580b9b8884b7b47a4614d2ca674cbd",
       "templateVersion": "0.30.0",
@@ -1394,12 +1455,6 @@
       "templateVersion": "0.30.0",
       "provenance": "vintage",
       "blob": "418188fbb74f5fc731d3a688048875ada7eaeb06"
-    },
-    "scripts/render-pdf-deck.ts": {
-      "hash": "a7527b16a84c877c15d007d41a46965d1884f720ad2727d24facd7ddcecfc534",
-      "templateVersion": "0.30.0",
-      "provenance": "vintage",
-      "blob": "fe109fcfd4565d8354ca5511ba5485e73d7f2c93"
     },
     "scripts/resolve-variants.ts": {
       "hash": "59a0be142dc7240b4c45d1ce6df7bf82ada787080ff8d26b8de13b46a88121bf",
@@ -1428,12 +1483,6 @@
       "hash": "e078742ea5543d6fb25d1aad202291bf5aae06c4f9a05c32684d82a35da67ed4",
       "templateVersion": "0.30.0",
       "blob": "beab66c3d7c64931cabf9809e3a68fc4ad609b10"
-    },
-    "scripts/sync-md.ts": {
-      "hash": "0f96612215f44cd9d53714ccf97b737112b824417e2906fe15113059cd408e7f",
-      "templateVersion": "0.30.0",
-      "provenance": "vintage",
-      "blob": "2bc2dc9139232ae274e7dfd6732db23c6e347f4f"
     },
     "scripts/sync-skill-status.ts": {
       "hash": "a02e164babd1f0ef2fdb76e449329f2caab3d778fce146b05c3d0023f6f9c8b5",
@@ -1471,22 +1520,10 @@
       "provenance": "vintage",
       "blob": "d05967bdcd8755dccf5b33ac644289bf7798268c"
     },
-    "scripts/validate-docs-links.ts": {
-      "hash": "16c39374ed43b08c7f2363bef20dee613e878340658badcbcd180061840777ce",
-      "templateVersion": "0.30.0",
-      "provenance": "vintage",
-      "blob": "19c624eb14b1760989dcf4b157a661e7e32f1cbe"
-    },
     "scripts/validate-model-registry.ts": {
       "hash": "7fb49e05202fea711a9a73e409c984a231c6c3af731b158805b29fbc1e04346c",
       "templateVersion": "0.30.0",
       "blob": "95e50f67a53238c6676bcadb59f60b07063be5e1"
-    },
-    "scripts/validate-pm-extends.ts": {
-      "hash": "619f57ea90ef68ac3b5bbed28ae970d6ace3261ffc946971f438c3dc10ac4542",
-      "templateVersion": "0.30.0",
-      "provenance": "vintage",
-      "blob": "a287edb220dac9fcfc5b4edc0007a53d59feedc3"
     },
     "scripts/validate-procedures.ts": {
       "hash": "dfb7eeee7344fcebc8174bacc951fd431a80618f0ba61743747bf695fbcb30ab",
@@ -1524,22 +1561,10 @@
       "provenance": "vintage",
       "blob": "9ac5f6bfa6f6985782fb69c4219e454aff75d7dc"
     },
-    "scripts/verify-platform-lifecycle.ts": {
-      "hash": "ec3c543bf4648f7ef506ee6ead7b2f221b1b7abae2dad7fdb8b42e57913831a2",
-      "templateVersion": "0.30.0",
-      "provenance": "vintage",
-      "blob": "7530b229e38889de09048092ccef39856552c369"
-    },
     "scripts/verify-readme-sync.ts": {
       "hash": "7cad4505920d359aa363b854006db6daf400681fc5c29194e8e570eafd315e55",
       "templateVersion": "0.30.0",
       "blob": "1cfbe55ad638677df6df3bf394ca98a5e191c361"
-    },
-    "scripts/verify-skill-graph.ts": {
-      "hash": "accc551efbae6f4a3d870dffb942953d75d55dcf45ef683dcfb8877bd2f15d02",
-      "templateVersion": "0.30.0",
-      "provenance": "vintage",
-      "blob": "a0732024a879691fdab4af86c06228ac4b8fde69"
     },
     "scripts/verify-skills.ts": {
       "hash": "d2424aa131bba05e9c030ac0cb88f1cd20055f9f6493a30c94944470328a7eff",
@@ -2013,24 +2038,6 @@
       "templateVersion": "0.30.0",
       "provenance": "parity",
       "blob": "358da9eb49698c09dfb659ce35d75737d0a3419f"
-    },
-    "scripts/tests/apply-handbook-theme.test.ts": {
-      "hash": "c078865005ee3986a6c778f3b5df6e84d78009a7ac09960c9397ddaa6f2d6f1e",
-      "templateVersion": "0.30.0",
-      "provenance": "parity",
-      "blob": "4794ad2f171b8000fcfe82f17c26904de8a95d64"
-    },
-    "scripts/tests/check-structure.test.ts": {
-      "hash": "a71e90813bbeff0388fc6504ed7dcf1222147fab145658b619d5088d6d13ee24",
-      "templateVersion": "0.30.0",
-      "provenance": "parity",
-      "blob": "78b00459f5dd68fdd30c8761dc0b6b1211591fa7"
-    },
-    "scripts/tests/deploy-readme-patch.test.ts": {
-      "hash": "a6073070b4ea85614c7d91fdbed24481b097633473cf7233af6607477f461daa",
-      "templateVersion": "0.30.0",
-      "provenance": "parity",
-      "blob": "88659bbea5d70739b17553b14c97f23cae2c5b06"
     },
     "scripts/co-abap/vsp-audit.ts": {
       "hash": "146cc586a32ef7bac275dd56a27191e4e2eca9971fd044704f6a031e859495a0",
@@ -2841,6 +2848,14 @@
       "severity": "INFO"
     },
     {
+      "path": ".github/workflows/ci.yml",
+      "policy": "MERGE_MANAGED",
+      "pass": "MERGE",
+      "verdict": "MERGE",
+      "detail": "ci.yml merge delivered — template-owned jobs authoritative, PROJECT-JOBS region preserved",
+      "severity": "INFO"
+    },
+    {
       "path": "AGENTS.md",
       "policy": "MERGE_MANAGED",
       "pass": "DOCS_MERGE",
@@ -3190,28 +3205,43 @@
       "severity": "INFO"
     },
     {
-      "path": "scripts/audit.ts",
+      "path": "scripts/agent-verify.ts",
       "policy": "SYNC",
       "pass": "SYNC_IF_NEWER: scripts/",
       "verdict": "ADOPT",
-      "detail": "2.74.0 → 2.75.0 — version-gated delivery over the delivered baseline",
+      "detail": "1.0.2 → 1.0.3 — version-gated delivery over the delivered baseline",
       "baseline": {
-        "hash": "3b983031a9892927514bf8aac8a51d4da97e900a79a150e8a89d03e89743299a",
-        "templateVersion": "0.32.2",
-        "blob": "1d186b285e272514dc74ad38e7db6ed302046705"
+        "hash": "72b1f885cc326f6e849da8d892874da72fea310f9f3be931bbb4b77419278752",
+        "templateVersion": "0.30.0",
+        "provenance": "vintage",
+        "blob": "4cea93b522845341637cbe573192f30396df50bf"
       },
       "severity": "INFO"
     },
     {
-      "path": "scripts/dev-sync.ts",
+      "path": "scripts/bootstrap-stages.ts",
       "policy": "SYNC",
       "pass": "SYNC_IF_NEWER: scripts/",
       "verdict": "ADOPT",
-      "detail": "1.55.0 → 1.59.0 — version-gated delivery over the delivered baseline",
+      "detail": "1.1.0 → 1.1.1 — version-gated delivery over the delivered baseline",
       "baseline": {
-        "hash": "81e54364e6f6d06c637c9d7152f1af319b891f81797106896cffec609f763b9a",
-        "templateVersion": "0.32.2",
-        "blob": "5ab0a2168e863d31d87d1c055793ffacb6c4bd8c"
+        "hash": "77d207bf7476edb53d7b9e921cf95c1b70d5776c0cfaadfbe4de49e630829fa3",
+        "templateVersion": "0.30.0",
+        "provenance": "vintage",
+        "blob": "884e43e2b0593aee269bb92ddd38d572d2aa1acd"
+      },
+      "severity": "INFO"
+    },
+    {
+      "path": "scripts/dependency-audit.ts",
+      "policy": "SYNC",
+      "pass": "SYNC_IF_NEWER: scripts/",
+      "verdict": "ADOPT",
+      "detail": "1.2.0 → 1.3.0 — version-gated delivery over the delivered baseline",
+      "baseline": {
+        "hash": "932ff3e9c875dacfcd1555a2bfe0bf0c7b925d66ad017c193f2fb0b37c174e1a",
+        "templateVersion": "0.30.0",
+        "blob": "eca15c471f30a1aab79f6aface7dab1403c2ba5d"
       },
       "severity": "INFO"
     },
@@ -3220,8 +3250,22 @@
       "policy": "SYNC",
       "pass": "SYNC_IF_NEWER: scripts/",
       "verdict": "PROJECT_AHEAD",
-      "detail": "project version 2.4.1 is ahead of the template 1.1.1 — never delivered over a newer project copy; port the content template-side (pendingBackport)",
+      "detail": "project version 2.4.1 is ahead of the template 1.1.2 — never delivered over a newer project copy; port the content template-side (pendingBackport)",
       "severity": "WARN"
+    },
+    {
+      "path": "scripts/dispatch-serial.ts",
+      "policy": "SYNC",
+      "pass": "SYNC_IF_NEWER: scripts/",
+      "verdict": "ADOPT",
+      "detail": "1.1.2 → 1.1.3 — version-gated delivery over the delivered baseline",
+      "baseline": {
+        "hash": "fb4bcda3b1e24e4bdaff8072300ee3dd764f1cef91e926e8d4b7d7f42ac93744",
+        "templateVersion": "0.30.0",
+        "provenance": "vintage",
+        "blob": "fa8c29009879d3863469c1f6b5adebbfd1695ec2"
+      },
+      "severity": "INFO"
     },
     {
       "path": "scripts/dispatch.ts",
@@ -3232,106 +3276,388 @@
       "severity": "WARN"
     },
     {
-      "path": "scripts/external-deps.ts",
+      "path": "scripts/generate-ide-rules.ts",
       "policy": "SYNC",
       "pass": "SYNC_IF_NEWER: scripts/",
       "verdict": "ADOPT",
-      "detail": "1.0.0 → 1.1.0 — version-gated delivery over the delivered baseline",
+      "detail": "1.0.0 → 1.0.1 — version-gated delivery over the delivered baseline",
       "baseline": {
-        "hash": "8fdcd94c54f2ee32f46945f2ac31e6176a180cc720ce6e8be4e6e3bfe4a9d8c1",
+        "hash": "23ca97e31c8a9485655164a825682f2eb56a7a88586ce4d6f93b22efd1e474fe",
         "templateVersion": "0.30.0",
-        "blob": "6fcc01b0d4d07d202e6cef3f90a42cb921b22cb6"
+        "provenance": "vintage",
+        "blob": "67b243ebdd3a292500682b7c06d34e344035c81c"
       },
       "severity": "INFO"
     },
     {
-      "path": "scripts/helpers/memory-union-verify.ts",
+      "path": "scripts/generate-version-manifest.ts",
       "policy": "SYNC",
       "pass": "SYNC_IF_NEWER: scripts/",
       "verdict": "ADOPT",
-      "detail": "1.7.0 → 1.9.0 — version-gated delivery over the delivered baseline",
+      "detail": "1.13.0 → 1.14.0 — version-gated delivery over the delivered baseline",
       "baseline": {
-        "hash": "e011b31dcb64053faec1ddd87b7e0c82a0b1b941660cb51d2ccd4ab0b54d0d54",
-        "templateVersion": "0.30.0",
-        "blob": "f3bfcb8ca78e0dd25a4c0359dfe02ecf148e1259"
-      },
-      "severity": "INFO"
-    },
-    {
-      "path": "scripts/helpers/ticket-drift.ts",
-      "policy": "SYNC",
-      "pass": "SYNC_IF_NEWER: scripts/",
-      "verdict": "ADOPT",
-      "detail": "1.1.0 → 1.2.0 — version-gated delivery over the delivered baseline",
-      "baseline": {
-        "hash": "976e3dbc262a83134ee28d2f5688a77fb2c644c9d6a454ea49407d49e1d31d74",
+        "hash": "af0219f27f782ae581cf9a58a487a1703dc67d1b8aac12c1bd19b12ac90a0e2d",
         "templateVersion": "0.31.0",
-        "blob": "912924e100a9860b69ca642ec68ef3d0e4cd428e"
+        "blob": "f7ef09b816338928ed3ede30f6e1f210de90329e"
       },
       "severity": "INFO"
     },
     {
-      "path": "scripts/lib/external-deps.ts",
+      "path": "scripts/graph-delta-log.ts",
       "policy": "SYNC",
       "pass": "SYNC_IF_NEWER: scripts/",
       "verdict": "ADOPT",
-      "detail": "1.4.0 → 1.6.0 — version-gated delivery over the delivered baseline",
+      "detail": "1.1.0 → 1.1.1 — version-gated delivery over the delivered baseline",
       "baseline": {
-        "hash": "a7ccf1fced563ed3be7df0985a430a98ba602f6d36687a2f8490829d7fa560e1",
+        "hash": "9d8bd9d650fec25414cdd589584be3b31ad60356b7657a9fa05e2d2a19da3b8b",
         "templateVersion": "0.30.0",
-        "blob": "27528d2ce4a6d0e333f9a896233dc257d70c1523"
+        "provenance": "vintage",
+        "blob": "307581716efcfde0b53a9cd03a826aec8d882d6a"
       },
       "severity": "INFO"
     },
     {
-      "path": "scripts/lib/snapshot-freshness.ts",
+      "path": "scripts/handbook/check-external-links.ts",
       "policy": "SYNC",
       "pass": "SYNC_IF_NEWER: scripts/",
       "verdict": "ADOPT",
-      "detail": "1.0.0 → 1.1.0 — version-gated delivery over the delivered baseline",
+      "detail": "1.3.0 → 1.3.1 — version-gated delivery over the delivered baseline",
       "baseline": {
-        "hash": "6c00006a5ae64db7e1f5a79bb848f3d870c914e9a9c7795c660f3ba3217db28d",
+        "hash": "7d9b37349a794e85e6eb295d8b4b3009f440027a4f9c45d5dabec7d5f0b8ce38",
         "templateVersion": "0.30.0",
-        "blob": "bcc0513dad1794e16a21cba71a78ab9361b550cf"
+        "blob": "15ff87853f28c1a2e452da1b49ff0928938b6343"
       },
       "severity": "INFO"
+    },
+    {
+      "path": "scripts/handbook/check-structure.ts",
+      "policy": "SYNC",
+      "pass": "SYNC_IF_NEWER: scripts/",
+      "verdict": "ADOPT",
+      "detail": "1.0.0 → 1.0.1 — version-gated delivery over the delivered baseline",
+      "baseline": {
+        "hash": "b93cc9172e0cc49b25724b3be1e01165b92cabee4621a7dee44b4353cfbdb959",
+        "templateVersion": "0.30.0",
+        "provenance": "vintage",
+        "blob": "4df767b50d289b795b657c531c01073d08d9dc4e"
+      },
+      "severity": "INFO"
+    },
+    {
+      "path": "scripts/handbook/deploy-handbook.ts",
+      "policy": "SYNC",
+      "pass": "SYNC_IF_NEWER: scripts/",
+      "verdict": "ADOPT",
+      "detail": "1.1.0 → 1.1.1 — version-gated delivery over the delivered baseline",
+      "baseline": {
+        "hash": "38ae856dc9f3767462ca33c21abf4cc91a77187d620f17b2293ef2ea905028ec",
+        "templateVersion": "0.30.0",
+        "provenance": "vintage",
+        "blob": "e849b9c72c29ffd540d63e8ce446299c38d074f9"
+      },
+      "severity": "INFO"
+    },
+    {
+      "path": "scripts/handbook/handbook-doctor.ts",
+      "policy": "SYNC",
+      "pass": "SYNC_IF_NEWER: scripts/",
+      "verdict": "ADOPT",
+      "detail": "1.0.0 → 1.0.1 — version-gated delivery over the delivered baseline",
+      "baseline": {
+        "hash": "8a7addc856acd90afa5933174c4f0b4600562d96d4e8a8d1f12c72b312eccd25",
+        "templateVersion": "0.30.0",
+        "provenance": "vintage",
+        "blob": "e618334b663f70778898e4705167703ca13e729d"
+      },
+      "severity": "INFO"
+    },
+    {
+      "path": "scripts/handbook/update-footers.ts",
+      "policy": "SYNC",
+      "pass": "SYNC_IF_NEWER: scripts/",
+      "verdict": "ADOPT",
+      "detail": "1.1.0 → 1.1.1 — version-gated delivery over the delivered baseline",
+      "baseline": {
+        "hash": "d6aaf5d2b80e75bcca6b40ed4ee221a753bfe4bac279ac506b5aec3995cfa88b",
+        "templateVersion": "0.30.0",
+        "blob": "354d3c9f6dac755376a6dfcec921539668e578d8"
+      },
+      "severity": "INFO"
+    },
+    {
+      "path": "scripts/helpers/context-sections.ts",
+      "policy": "SYNC",
+      "pass": "SYNC_IF_NEWER: scripts/",
+      "verdict": "ADOPT",
+      "detail": "1.8.0 → 1.8.1 — version-gated delivery over the delivered baseline",
+      "baseline": {
+        "hash": "bcf971ae07bb14f625c996aed9040a300c7e6df02b6d693e2c27bae493d452e9",
+        "templateVersion": "0.30.0",
+        "provenance": "vintage",
+        "blob": "aeef9676957ca0e2fcfb583e36bfc9448983f693"
+      },
+      "severity": "INFO"
+    },
+    {
+      "path": "scripts/helpers/extends-validator.ts",
+      "policy": "SYNC",
+      "pass": "SYNC_IF_NEWER: scripts/",
+      "verdict": "ADOPT",
+      "detail": "1.0.1 → 1.0.2 — version-gated delivery over the delivered baseline",
+      "baseline": {
+        "hash": "b79b25ea8c37bc76ed778e9f6b5c507de51f27e1ad21905f9ed9326d9de2517e",
+        "templateVersion": "0.30.0",
+        "provenance": "vintage",
+        "blob": "e22abf69e6533f86f250ba4e0af919ea13a5ad86"
+      },
+      "severity": "INFO"
+    },
+    {
+      "path": "scripts/helpers/l0-ref-policy.ts",
+      "policy": "SYNC",
+      "pass": "SYNC_IF_NEWER: scripts/",
+      "verdict": "ADOPT",
+      "detail": "1.3.0 → 1.3.1 — version-gated delivery over the delivered baseline",
+      "baseline": {
+        "hash": "f7e91ad5d0dba919d710fd966f9901f6a51a15538bf4d56db30a590fb26d15a0",
+        "templateVersion": "0.30.0",
+        "blob": "96290813f055e8d1646a23918000951f98fe6776"
+      },
+      "severity": "INFO"
+    },
+    {
+      "path": "scripts/helpers/merge-frontmatter.ts",
+      "policy": "SYNC",
+      "pass": "SYNC_IF_NEWER: scripts/",
+      "verdict": "ADOPT",
+      "detail": "1.8.7 → 1.8.8 — version-gated delivery over the delivered baseline",
+      "baseline": {
+        "hash": "76dd410df03641b20b60e1c1d5bbf33af81276c6dbb4af56b770d77db538e539",
+        "templateVersion": "0.30.0",
+        "provenance": "vintage",
+        "blob": "dda2f5947ed3fbe804bed73a8435a19fa4725529"
+      },
+      "severity": "INFO"
+    },
+    {
+      "path": "scripts/hooks/gateguard-fact-force.ts",
+      "policy": "SYNC",
+      "pass": "SYNC_IF_NEWER: scripts/",
+      "verdict": "ADOPT",
+      "detail": "1.3.2 → 1.3.3 — version-gated delivery over the delivered baseline",
+      "baseline": {
+        "hash": "490a80284a7a5e6a459a27571bf2251af4c75a0658f61f94eacf235cb000cc31",
+        "templateVersion": "0.30.0",
+        "blob": "6f931dd41e8113a6adf579ab7f818c2c58cd63fa"
+      },
+      "severity": "INFO"
+    },
+    {
+      "path": "scripts/lib/pipeline-state.ts",
+      "policy": "SYNC",
+      "pass": "SYNC_IF_NEWER: scripts/",
+      "verdict": "ADOPT",
+      "detail": "1.2.0 → 1.2.1 — version-gated delivery over the delivered baseline",
+      "baseline": {
+        "hash": "ff5327dcc991447f89c34bfd9e444a6a06c3e5cd6b13d253d476c07f7d352019",
+        "templateVersion": "0.30.0",
+        "provenance": "vintage",
+        "blob": "d6a4b1aa44f9feeb6a352c49750be30b13e7c0cf"
+      },
+      "severity": "INFO"
+    },
+    {
+      "path": "scripts/lib/platform-context.ts",
+      "policy": "SYNC",
+      "pass": "SYNC_IF_NEWER: scripts/",
+      "verdict": "ADOPT",
+      "detail": "1.0.0 → 1.0.1 — version-gated delivery over the delivered baseline",
+      "baseline": {
+        "hash": "a691390f2ecdecd0ba02ac183a34358bb2af66cea3967a89150316163a1f497b",
+        "templateVersion": "0.30.0",
+        "provenance": "vintage",
+        "blob": "47adf0199e7977a653a920cee07871798fb62a66"
+      },
+      "severity": "INFO"
+    },
+    {
+      "path": "scripts/lib/skill-graph-compat.ts",
+      "policy": "SYNC",
+      "pass": "SYNC_IF_NEWER: scripts/",
+      "verdict": "CONFLICT",
+      "detail": "project-evolved since the last delivery AND template changed — CONFLICT disposition: delivery SKIPPED, project copy preserved",
+      "baseline": {
+        "hash": "e9a55b6433da4014ba0daa2dedc5002c4968d3a57f3f128dceb970b53ba64383",
+        "templateVersion": "0.30.0",
+        "blob": "8c750c418695dd76c1a6dd974230bd62636f8625"
+      },
+      "severity": "ERROR"
     },
     {
       "path": "scripts/lib/upgrade-policy.ts",
       "policy": "SYNC",
       "pass": "SYNC_IF_NEWER: scripts/",
       "verdict": "ADOPT",
-      "detail": "1.57.0 → 1.58.0 — version-gated delivery over the delivered baseline",
+      "detail": "1.58.0 → 1.59.0 — version-gated delivery over the delivered baseline",
       "baseline": {
-        "hash": "309d382c667efbdfb457518e2438b9fe6f682bb235105d583fd36f2b00a6e63d",
+        "hash": "9ed55807818529f7b184f951ddad00bbcfef36dca604a1a72f7b811ba42ca054",
         "templateVersion": "0.32.2",
-        "blob": "6303fc33aad94d9c6e1d7a9ef558a8ee401fdbf8"
+        "blob": "c946aa0ef2dba4958c0b3a2e70c0eb3dd7675208"
       },
       "severity": "INFO"
     },
     {
-      "path": "scripts/lifecycle-sync-audit.ts",
+      "path": "scripts/migrate-quality-gates.ts",
       "policy": "SYNC",
       "pass": "SYNC_IF_NEWER: scripts/",
       "verdict": "ADOPT",
-      "detail": "1.23.0 → 1.24.0 — version-gated delivery over the delivered baseline",
+      "detail": "1.1.0 → 1.1.2 — version-gated delivery over the delivered baseline",
       "baseline": {
-        "hash": "bf539077f85a7e9c339a71e63f4f24df461c207b36459dec9e589a4209edcd09",
-        "templateVersion": "0.31.0",
-        "blob": "08d706c85c85fe017baf1cf5d04cc2c4d2fd3115"
+        "hash": "b1f7b945aa08fdd7cd8a9d6f432e1d7e04d2a3f2c44eb9c13886c02ea76afc88",
+        "templateVersion": "0.30.0",
+        "provenance": "vintage",
+        "blob": "9738dfcd2d47f4b32f9db7a3ebbe5b95ecbd3274"
       },
       "severity": "INFO"
     },
     {
-      "path": "scripts/test-runner.ts",
+      "path": "scripts/normalize-registry-provenance.ts",
       "policy": "SYNC",
       "pass": "SYNC_IF_NEWER: scripts/",
       "verdict": "ADOPT",
-      "detail": "1.24.0 → 1.26.0 — version-gated delivery over the delivered baseline",
+      "detail": "1.1.0 → 1.2.0 — version-gated delivery over the delivered baseline",
       "baseline": {
-        "hash": "bbf942b751b658ade6dc95441dcc03309f8c34e141d0af9a01900497356b4aa7",
+        "hash": "407a1ef312309ecc4fa6a7e829f62a985f6bf32b87ca91e7d2fa9b2f15f3c2f7",
+        "templateVersion": "0.30.0",
+        "provenance": "vintage",
+        "blob": "305ed0b3ba646181977f704a6d44575ffc6cf3a0"
+      },
+      "severity": "INFO"
+    },
+    {
+      "path": "scripts/render-pdf-deck.ts",
+      "policy": "SYNC",
+      "pass": "SYNC_IF_NEWER: scripts/",
+      "verdict": "ADOPT",
+      "detail": "1.0.1 → 1.0.2 — version-gated delivery over the delivered baseline",
+      "baseline": {
+        "hash": "a7527b16a84c877c15d007d41a46965d1884f720ad2727d24facd7ddcecfc534",
+        "templateVersion": "0.30.0",
+        "provenance": "vintage",
+        "blob": "fe109fcfd4565d8354ca5511ba5485e73d7f2c93"
+      },
+      "severity": "INFO"
+    },
+    {
+      "path": "scripts/sync-md.ts",
+      "policy": "SYNC",
+      "pass": "SYNC_IF_NEWER: scripts/",
+      "verdict": "ADOPT",
+      "detail": "1.4.0 → 1.4.1 — version-gated delivery over the delivered baseline",
+      "baseline": {
+        "hash": "0f96612215f44cd9d53714ccf97b737112b824417e2906fe15113059cd408e7f",
+        "templateVersion": "0.30.0",
+        "provenance": "vintage",
+        "blob": "2bc2dc9139232ae274e7dfd6732db23c6e347f4f"
+      },
+      "severity": "INFO"
+    },
+    {
+      "path": "scripts/tests/apply-handbook-theme.test.ts",
+      "policy": "SYNC",
+      "pass": "SYNC_IF_NEWER: scripts/",
+      "verdict": "ADOPT",
+      "detail": "1.0.1 → 1.0.2 — version-gated delivery over the delivered baseline",
+      "baseline": {
+        "hash": "c078865005ee3986a6c778f3b5df6e84d78009a7ac09960c9397ddaa6f2d6f1e",
+        "templateVersion": "0.30.0",
+        "provenance": "parity",
+        "blob": "4794ad2f171b8000fcfe82f17c26904de8a95d64"
+      },
+      "severity": "INFO"
+    },
+    {
+      "path": "scripts/tests/check-structure.test.ts",
+      "policy": "SYNC",
+      "pass": "SYNC_IF_NEWER: scripts/",
+      "verdict": "ADOPT",
+      "detail": "1.0.0 → 1.0.1 — version-gated delivery over the delivered baseline",
+      "baseline": {
+        "hash": "a71e90813bbeff0388fc6504ed7dcf1222147fab145658b619d5088d6d13ee24",
+        "templateVersion": "0.30.0",
+        "provenance": "parity",
+        "blob": "78b00459f5dd68fdd30c8761dc0b6b1211591fa7"
+      },
+      "severity": "INFO"
+    },
+    {
+      "path": "scripts/tests/deploy-readme-patch.test.ts",
+      "policy": "SYNC",
+      "pass": "SYNC_IF_NEWER: scripts/",
+      "verdict": "ADOPT",
+      "detail": "1.0.0 → 1.0.1 — version-gated delivery over the delivered baseline",
+      "baseline": {
+        "hash": "a6073070b4ea85614c7d91fdbed24481b097633473cf7233af6607477f461daa",
+        "templateVersion": "0.30.0",
+        "provenance": "parity",
+        "blob": "88659bbea5d70739b17553b14c97f23cae2c5b06"
+      },
+      "severity": "INFO"
+    },
+    {
+      "path": "scripts/toolchain-check.ts",
+      "policy": "SYNC",
+      "pass": "SYNC_IF_NEWER: scripts/",
+      "verdict": "ADOPT",
+      "detail": "no delivery baseline; project bytes equal a historical revision of the template (vintage-proven — no project-authored content) — delivered",
+      "severity": "INFO"
+    },
+    {
+      "path": "scripts/toolchain-check.ts",
+      "policy": "SYNC",
+      "pass": "SYNC_IF_NEWER: scripts/",
+      "verdict": "ADOPT",
+      "detail": "2.0.1 → 2.1.0 — version-gated delivery over the delivered baseline",
+      "severity": "INFO"
+    },
+    {
+      "path": "scripts/validate-decisions.ts",
+      "policy": "SYNC",
+      "pass": "SYNC_IF_NEWER: scripts/",
+      "verdict": "ADOPT",
+      "detail": "1.4.0 → 1.5.0 — version-gated delivery over the delivered baseline",
+      "baseline": {
+        "hash": "b261a561aad281fecf8cb4b160fe7a81ca75188cd3be543b7d77d6d47623906d",
         "templateVersion": "0.32.2",
-        "blob": "57d811bfec6fc2451ab54c3fa6a40f5b21e7f449"
+        "blob": "a6adaa9f9aa77a1b9d848c024d96720c223cf55a"
+      },
+      "severity": "INFO"
+    },
+    {
+      "path": "scripts/validate-docs-links.ts",
+      "policy": "SYNC",
+      "pass": "SYNC_IF_NEWER: scripts/",
+      "verdict": "ADOPT",
+      "detail": "1.6.0 → 1.6.1 — version-gated delivery over the delivered baseline",
+      "baseline": {
+        "hash": "16c39374ed43b08c7f2363bef20dee613e878340658badcbcd180061840777ce",
+        "templateVersion": "0.30.0",
+        "provenance": "vintage",
+        "blob": "19c624eb14b1760989dcf4b157a661e7e32f1cbe"
+      },
+      "severity": "INFO"
+    },
+    {
+      "path": "scripts/validate-pm-extends.ts",
+      "policy": "SYNC",
+      "pass": "SYNC_IF_NEWER: scripts/",
+      "verdict": "ADOPT",
+      "detail": "0.3.1 → 0.3.2 — version-gated delivery over the delivered baseline",
+      "baseline": {
+        "hash": "619f57ea90ef68ac3b5bbed28ae970d6ace3261ffc946971f438c3dc10ac4542",
+        "templateVersion": "0.30.0",
+        "provenance": "vintage",
+        "blob": "a287edb220dac9fcfc5b4edc0007a53d59feedc3"
       },
       "severity": "INFO"
     },
@@ -3340,11 +3666,39 @@
       "policy": "SYNC",
       "pass": "SYNC_IF_NEWER: scripts/",
       "verdict": "ADOPT",
-      "detail": "1.89.0 → 1.91.0 — version-gated delivery over the delivered baseline",
+      "detail": "1.91.0 → 1.91.1 — version-gated delivery over the delivered baseline",
       "baseline": {
-        "hash": "3f40c3fa377d78980bb3ee907fb0e6d10351c32bde9718ddbecb56370db188aa",
+        "hash": "8ee9fe4dfec1a8eb7f9e3b8cf980de660ee611eb18c22583b491d5c2eb7e01a8",
         "templateVersion": "0.32.2",
-        "blob": "119e23a10e1535e37a585f425201639fb980c542"
+        "blob": "3c1bd483375dcf93478554998f507019297f5f9c"
+      },
+      "severity": "INFO"
+    },
+    {
+      "path": "scripts/verify-platform-lifecycle.ts",
+      "policy": "SYNC",
+      "pass": "SYNC_IF_NEWER: scripts/",
+      "verdict": "ADOPT",
+      "detail": "1.6.1 → 1.6.2 — version-gated delivery over the delivered baseline",
+      "baseline": {
+        "hash": "ec3c543bf4648f7ef506ee6ead7b2f221b1b7abae2dad7fdb8b42e57913831a2",
+        "templateVersion": "0.30.0",
+        "provenance": "vintage",
+        "blob": "7530b229e38889de09048092ccef39856552c369"
+      },
+      "severity": "INFO"
+    },
+    {
+      "path": "scripts/verify-skill-graph.ts",
+      "policy": "SYNC",
+      "pass": "SYNC_IF_NEWER: scripts/",
+      "verdict": "ADOPT",
+      "detail": "2.0.0 → 2.0.1 — version-gated delivery over the delivered baseline",
+      "baseline": {
+        "hash": "accc551efbae6f4a3d870dffb942953d75d55dcf45ef683dcfb8877bd2f15d02",
+        "templateVersion": "0.30.0",
+        "provenance": "vintage",
+        "blob": "a0732024a879691fdab4af86c06228ac4b8fde69"
       },
       "severity": "INFO"
     },
@@ -3685,31 +4039,6 @@
       "severity": "INFO"
     },
     {
-      "path": "docs/clean-abap-checklist.md",
-      "policy": "SYNC",
-      "pass": "TEMPLATE TREE SYNC",
-      "verdict": "ADOPT",
-      "detail": "project-evolved + template changed — delivered via explicit --disposition adopt-template (decision recorded) [grant: adopt-template=docs/clean-abap-checklist.md]; EVICTED: 1 project-authored line(s) discarded vs the delivered baseline (design §5.2):\n      · *Last Updated: 2026-11-08 — Clean ABAP Conformance Checklist v1.0.0*",
-      "baseline": {
-        "hash": "61c45a5a431bdc2269d11382ca4ad8ea892d499a0cd23e88e0249f36cc0375f7",
-        "templateVersion": "0.30.0"
-      },
-      "grant": "adopt-template",
-      "severity": "INFO"
-    },
-    {
-      "path": "docs/clean-abap-checklist.md",
-      "policy": "SYNC",
-      "pass": "TEMPLATE TREE SYNC",
-      "verdict": "ADOPT",
-      "detail": "(content changed) — version-gated delivery over the delivered baseline",
-      "baseline": {
-        "hash": "61c45a5a431bdc2269d11382ca4ad8ea892d499a0cd23e88e0249f36cc0375f7",
-        "templateVersion": "0.30.0"
-      },
-      "severity": "INFO"
-    },
-    {
       "path": "docs/lifecycle/agents/fiori-developer.md",
       "policy": "WORKSPACE",
       "pass": "TEMPLATE TREE SYNC",
@@ -4017,12 +4346,12 @@
       "path": "docs/context.md",
       "policy": "SYNC",
       "pass": "TEMPLATE TREE SYNC",
-      "verdict": "ADOPT",
-      "detail": "v2.18 → v2.19 — version-gated delivery over the delivered baseline",
+      "verdict": "SYNC_TEMPLATE_ADVANCE",
+      "detail": "same footer version, project file still equals its delivered baseline (hash match) — the un-bumped template edit delivers verbatim (noteDelivered refreshes the baseline row)",
       "baseline": {
-        "hash": "870f46295d553a625235a59cbcd2e1c5718856b9a4afdab4bdc66d43b0f1af3d",
+        "hash": "fb719b7ff82b0528ed1b089a6ad8f4f024fd2a95bccdba52d9fbd64c8d5a6816",
         "templateVersion": "0.32.2",
-        "blob": "b405590b9b6b5f28d8ab849fcd27242f00ed6142"
+        "blob": "1ba696561baed087bf5699f51c6c6d544637604e"
       },
       "severity": "INFO"
     },
@@ -4411,34 +4740,6 @@
       "severity": "INFO"
     },
     {
-      "path": "docs/README.template.md",
-      "policy": "SYNC",
-      "pass": "TEMPLATE TREE SYNC",
-      "verdict": "ADOPT",
-      "detail": "(content changed) — version-gated delivery over the delivered baseline",
-      "baseline": {
-        "hash": "fa89d4dc399f0c60a1e42ed9d3d2a2f513312f52db435dbcac15c843fce18403",
-        "templateVersion": "0.30.0",
-        "provenance": "vintage",
-        "blob": "80057cdef03b22b8657705f6bb9803468abd9ed0"
-      },
-      "severity": "INFO"
-    },
-    {
-      "path": "docs/README_ko.template.md",
-      "policy": "SYNC",
-      "pass": "TEMPLATE TREE SYNC",
-      "verdict": "ADOPT",
-      "detail": "(content changed) — version-gated delivery over the delivered baseline",
-      "baseline": {
-        "hash": "6b7eb305341a089ec3dc7ef09bfbbfde76384105384dcf78e2767b1a57739c82",
-        "templateVersion": "0.30.0",
-        "provenance": "vintage",
-        "blob": "9f852ea91a1af1a82de281e9e486195848513fb5"
-      },
-      "severity": "INFO"
-    },
-    {
       "path": ".trail/README.md",
       "policy": "ADD_IF_MISSING",
       "pass": "TEMPLATE TREE SYNC",
@@ -4495,6 +4796,22 @@
       "severity": "INFO"
     },
     {
+      "path": ".env.sample",
+      "policy": "SYNC",
+      "pass": "ENV_SAMPLE SYNC",
+      "verdict": "UNBASELINED_OVERWRITE",
+      "detail": "no delivery baseline + project content differs (unmarked — usually pre-policy template vintage) — delivered over the project copy; review the diff (pre-upgrade stash covers rollback)",
+      "severity": "WARN"
+    },
+    {
+      "path": ".env.sample",
+      "policy": "SYNC",
+      "pass": "ENV_SAMPLE SYNC",
+      "verdict": "MERGE",
+      "detail": "country-aware merge delivered — template keys re-delivered, project-only keys preserved",
+      "severity": "INFO"
+    },
+    {
       "path": "docs/security.md",
       "policy": "OVERWRITE",
       "pass": "DOCS_OVERWRITE",
@@ -4543,12 +4860,20 @@
   "tombstones": {},
   "pendingBackport": [
     {
+      "path": ".env.sample",
+      "kind": "UNBASELINED",
+      "projectHash": "7f7603ced01aa50b6d5551a6d088f807b341b3814c864d526791d0b38a648877",
+      "deliverableHash": "cc6963990433b25950f1f1b066e8eaadb266e1d97b467168be7ea25a76806a55",
+      "firstSeen": "2026-11-30",
+      "firstSeenTemplateVersion": "0.32.2"
+    },
+    {
       "path": "scripts/dispatch-parallel.ts",
       "kind": "PROJECT_AHEAD",
       "projectHash": "dfd7436108e98068f2b79c2089f7a4a65bc9123bf66c5a7dcafa2b383909e74a",
-      "deliverableHash": "ef03879cd06ddb8c1dd55e3e9ba7cb32d2982afffa82a9bc54dabb4e397746dc",
+      "deliverableHash": "c14ddf3825266348b2a1e16166f5f7245e5242fb06492c724e073efcc085bb64",
       "projectVersion": "2.4.1",
-      "templateVersion": "1.1.1",
+      "templateVersion": "1.1.2",
       "firstSeen": "2026-11-12",
       "firstSeenTemplateVersion": "0.30.0"
     },
@@ -4563,6 +4888,14 @@
       "firstSeenTemplateVersion": "0.30.0"
     },
     {
+      "path": "scripts/lib/skill-graph-compat.ts",
+      "kind": "CONFLICT",
+      "projectHash": "97ed217e51752fd59df00f25791d019ab5e0a60994ef2b174cd802747da66ae8",
+      "deliverableHash": "8b109d0d0a9a86160b5daf20cec2a909e5be827b0a9933fd4eefadf38b5d078c",
+      "firstSeen": "2026-11-30",
+      "firstSeenTemplateVersion": "0.32.2"
+    },
+    {
       "path": "skills/project-review/SKILL.md",
       "kind": "PROJECT_AHEAD",
       "projectHash": "95a6d9db1fa215d38e8a6000fa123b413827f884b021aaee17186c3abb39e523",
@@ -4574,5 +4907,5 @@
     }
   ],
   "templateDirty": false,
-  "engineVersion": "1.129.0"
+  "engineVersion": "1.130.0"
 }
