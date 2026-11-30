@@ -1,5 +1,5 @@
 ---
-translated_from_hash: d21e8c51049a7c21d5fed100cc78276ac1dcd9bea15a83b4a502b8d6626aef77
+translated_from_hash: b64acacba0b431c25f7bcd1297a8770f8fabe1b9e4cd28223a35e1035d819292
 lang: ko
 lang_reason: source-material
 ---
@@ -207,6 +207,30 @@ bun scripts/verify-skills.ts
 bun run typecheck   # scripts/ 전체에 대한 tsc --noEmit
 bun run test        # bun test scripts/
 ```
+
+---
+
+## 테스트와 CI
+
+CI는 `.github/workflows/ci.yml`에서 실행됩니다(자동 병합·브랜치 정리 워크플로가 PR 마무리를 담당). CI는 Bun `1.4.x` 마이너 라인에 고정됩니다. 전체 게이트 표(로컬 명령과 CI 잡, `Unit Tests (os)` 매트릭스 레그 포함)는 아래 [품질 게이트](#품질-게이트)에 있습니다. 주요 진입점:
+
+- `bun scripts/test-runner.ts all` — 전체 스크립트 테스트 스위트 (CI `Unit Tests` 잡과 windows/macos OS 레그가 호출하는 러너)
+- `bun run typecheck` — `scripts/` 전체에 대한 `tsc --noEmit`
+- `bun scripts/ci-triage.ts` — CI 레그 실패 시 triage 도우미
+- SAP 측 검증은 [Post-Write Mandatory Chain](skills/post-write-chain/SKILL.md)을 따릅니다: 구문 검사 → 단위 테스트 → 커버리지(신규 객체 ≥70%) → ATC(Priority-1 제로)
+
+## 문서 지도
+
+| 영역 | 위치 |
+| :--- | :--- |
+| 프로젝트 컨텍스트·규칙 | [docs/context.md](docs/context.md) (공용) · [docs/co-abap.context.md](docs/co-abap.context.md) (변형 전용) |
+| 작업 단위 사용법 | [docs/user-guide.md](docs/user-guide.md) ([한국어](docs/user-guide_ko.md)) |
+| 환경 설정 | [docs/platform-setup/setup-guide.md](docs/platform-setup/setup-guide.md) (MCP, SAP, abapGit) · [docs/mcp_usage.md](docs/mcp_usage.md) |
+| ABAP 실무 | [docs/clean-abap-checklist.md](docs/clean-abap-checklist.md) · [docs/transport-release-checklist.md](docs/transport-release-checklist.md) · [docs/sap-globalization-checklist.md](docs/sap-globalization-checklist.md) |
+| 워크플로·디스패치 | [docs/phase-definitions.md](docs/phase-definitions.md) · [docs/dispatch-parallel.md](docs/dispatch-parallel.md) / [docs/dispatch-serial.md](docs/dispatch-serial.md) · [docs/handoff-spec.md](docs/handoff-spec.md) ([한국어](docs/handoff-spec_ko.md)) |
+| 거버넌스·기록 | [docs/adr/](docs/adr/) · [docs/decisions/](docs/decisions/) · [docs/governance/](docs/governance/) · [docs/lifecycle/](docs/lifecycle/) · [docs/security.md](docs/security.md) |
+| 국가·표준 | [docs/countries/](docs/countries/) + [docs/country-profiles.md](docs/country-profiles.md) · [docs/standards/](docs/standards/) |
+| 레지스트리·프로젝션 | [skills/SKILLS.md](skills/SKILLS.md) · [scripts/SCRIPTS.md](scripts/SCRIPTS.md) + [scripts/co-abap/SCRIPTS.md](scripts/co-abap/SCRIPTS.md) · [docs/VERSION_MANIFEST.md](docs/VERSION_MANIFEST.md) · [docs/skill-graph.md](docs/skill-graph.md) |
 
 ---
 
