@@ -1,4 +1,6 @@
 ## [Unreleased]
+- **[2026-11-30]**: docs(readme): README section completion per docs-audit punch item P1-11 and variant-contract §README Standard — new **Testing and CI** section (CI entry points + cross-reference to the Quality Gates gate table; no duplication) and new **Documentation Map** section (docs/ tree organized by area: context, usage, setup, ABAP practice, workflow, governance, countries/standards, registries) in README.md and README_ko.md, closing the two gaps the co-news reference README has and this repo lacked. Content-only; no scripts or configuration touched.
+
 - **[2026-11-27]**: chore(upgrade): template sync v0.31.0 (34 file(s) delivered; engine-scaffolded — edit or merge before commit; see templates/CHANGELOG.md v0.31.0)
 
 - **[2026-11-13]**: chore(upgrade): template 0.30.0 refresh delivery — codex hooks wiring, hook-target/CI-ref gates, parity surface coverage, lifecycle-record tooling (#1991/#1993/#1994 family)

@@ -291,7 +291,7 @@
       "name": "read-only-analyst",
       "scope": "root",
       "capability": "read-only-analyst",
-      "content_hash": "0bb20354cb1ab456",
+      "content_hash": "98b6efeae654dd42",
       "version": "1.1.1",
       "mirrors": [
         "agents/read-only-analyst.md"
@@ -534,7 +534,7 @@
       "name": "abap-code-review",
       "scope": "root",
       "capability": "abap-code-review",
-      "content_hash": "83ff2b7ec294d2ac",
+      "content_hash": "631b7c9f0806d165",
       "version": "1.0.2",
       "mirrors": [
         "skills/abap-code-review/SKILL.md",
@@ -552,7 +552,7 @@
       "name": "abap-dev",
       "scope": "root",
       "capability": "abap-dev",
-      "content_hash": "27c78e5012dde3d1",
+      "content_hash": "420801b6435f3bc8",
       "version": "1.3.0",
       "mirrors": [
         "skills/abap-dev/SKILL.md",

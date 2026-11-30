@@ -1,5 +1,5 @@
 ---
-content_hash: d21e8c51049a7c21d5fed100cc78276ac1dcd9bea15a83b4a502b8d6626aef77
+content_hash: b64acacba0b431c25f7bcd1297a8770f8fabe1b9e4cd28223a35e1035d819292
 ---
 # Harness Engineering for SAP ABAP
 
@@ -208,6 +208,30 @@ bun run test        # bun test scripts/
 
 ---
 
+## Testing and CI
+
+CI runs from `.github/workflows/ci.yml` (auto-merge and branch-cleanup workflows handle PR close-out); CI pins Bun to the `1.4.x` minor line. The full gate table — local commands and their CI jobs, including the `Unit Tests (os)` matrix legs — lives in [Quality Gates](#quality-gates) below. Entry points:
+
+- `bun scripts/test-runner.ts all` — full script test suite (the same runner the CI `Unit Tests` job and the windows/macos OS legs invoke)
+- `bun run typecheck` — `tsc --noEmit` over `scripts/`
+- `bun scripts/ci-triage.ts` — triage helper when a CI leg fails
+- SAP-side verification follows the [Post-Write Mandatory Chain](skills/post-write-chain/SKILL.md): syntax check → unit tests → coverage (≥70% on new objects) → ATC (zero Priority-1 findings)
+
+## Documentation Map
+
+| Area | Where |
+| :--- | :--- |
+| Project context & rules | [docs/context.md](docs/context.md) (shared) · [docs/co-abap.context.md](docs/co-abap.context.md) (variant-specific) |
+| Task-level usage | [docs/user-guide.md](docs/user-guide.md) ([한국어](docs/user-guide_ko.md)) |
+| Environment setup | [docs/platform-setup/setup-guide.md](docs/platform-setup/setup-guide.md) (MCP, SAP, abapGit) · [docs/mcp_usage.md](docs/mcp_usage.md) |
+| ABAP practice | [docs/clean-abap-checklist.md](docs/clean-abap-checklist.md) · [docs/transport-release-checklist.md](docs/transport-release-checklist.md) · [docs/sap-globalization-checklist.md](docs/sap-globalization-checklist.md) |
+| Workflow & dispatch | [docs/phase-definitions.md](docs/phase-definitions.md) · [docs/dispatch-parallel.md](docs/dispatch-parallel.md) / [docs/dispatch-serial.md](docs/dispatch-serial.md) · [docs/handoff-spec.md](docs/handoff-spec.md) ([한국어](docs/handoff-spec_ko.md)) |
+| Governance & records | [docs/adr/](docs/adr/) · [docs/decisions/](docs/decisions/) · [docs/governance/](docs/governance/) · [docs/lifecycle/](docs/lifecycle/) · [docs/security.md](docs/security.md) |
+| Countries & standards | [docs/countries/](docs/countries/) + [docs/country-profiles.md](docs/country-profiles.md) · [docs/standards/](docs/standards/) |
+| Registries & projections | [skills/SKILLS.md](skills/SKILLS.md) · [scripts/SCRIPTS.md](scripts/SCRIPTS.md) + [scripts/co-abap/SCRIPTS.md](scripts/co-abap/SCRIPTS.md) · [docs/VERSION_MANIFEST.md](docs/VERSION_MANIFEST.md) · [docs/skill-graph.md](docs/skill-graph.md) |
+
+---
+
 ## Quality Gates
 
 Run this deterministic local closeout baseline:
@@ -264,4 +288,4 @@ See [LICENSE](LICENSE) for details.
 
 ---
 
-*Maintained by the Harness Engineering Team | Last Updated: 2026-11-29*
+*Maintained by the Harness Engineering Team | Last Updated: 2026-11-30*
