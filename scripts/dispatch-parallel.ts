@@ -163,7 +163,7 @@ export function resolveModel(platform: Platform, tier: string, schemaPath = join
 
 /** Strip a leading YAML frontmatter block. */
 function stripFrontmatter(text: string): string {
-  const t = text.replace(/^﻿/, '').replace(/\r\n/g, '\n');
+  const t = text.replace(/^\uFEFF/, '').replace(/\r\n/g, '\n');
   if (!t.startsWith('---\n')) return t;
   const end = t.indexOf('\n---', 4);
   if (end < 0) return t;
