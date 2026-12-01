@@ -4,6 +4,7 @@
 
 | Date | Summary |
 |------|---------|
+| [2026-12-02](2026-12-02.md) | fix(hygiene): memory sections, U+FEFF escape, and package.json alignment (T-20261202-015, T-20261202-016) |
 | [2026-12-01](2026-12-01.md) | chore(scripts): workspace sync (5 files) |
 | [2026-11-30](2026-11-30.md) | chore: upgrade template to 0.32.2 - sync wave 2026-11-30 (post-release main state + promotion backport) |
 | [2026-11-29](2026-11-29.md) | upgrade template to 0.32.2 |
@@ -11,7 +12,7 @@
 | [2026-11-27](2026-11-27.md) | fix(scripts): S2 variant-hash standalone-checkout stability — resolveVariantName derives from the checkout's own variant.json (CI co-abap PR audit fix) |
 | [2026-11-26](2026-11-26.md) | chore(scripts): workspace sync (14 files) |
 | [2026-11-25](2026-11-25.md) | chore(upgrade): template 0.30.0 wave delivery (delivery lane completed per T-20261124-013 family) |
-| [2026-11-24](2026-11-24.md) | fix(agents): regenerate .claude/agents/pm.md mirror to registry-resolved projection v1.3.0 (T-20261124-002) |
+| 2026-11-24 | fix(agents): regenerate .claude/agents/pm.md mirror to registry-resolved projection v1.3.0 (T-20261124-002) |
 | 2026-11-19 | fix(sync): restore 6 phantom-deleted common skill docs (upgrade-wave tombstone gate resolution) *(archived — local only)* |
 | 2026-11-16 | docs(review): record final upstream adjudications for U-20261113-002/-003 |
 | 2026-11-15 | chore(upgrade): template 0.30.0 refresh delivery + absorption cures |

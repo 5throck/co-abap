@@ -13,8 +13,8 @@
     "render:commands": "bun scripts/render-commands.ts",
     "validate:parity": "bun scripts/validate-platform-parity.ts",
     "scratch-cleanup": "bun scripts/co-abap/scratch-cleanup.ts --status",
-    "test": "bun test scripts",
-    "test:unit": "bun test scripts",
+    "test": "bun scripts/test-runner.ts all",
+    "test:unit": "bun scripts/test-runner.ts all",
     "metrics": "bun scripts/harness-metrics.ts",
     "typecheck": "tsc --noEmit -p scripts/tsconfig.json"
   },
@@ -24,7 +24,7 @@
     "typescript": "^5.9.3"
   },
   "engines": {
-    "bun": "1.4.2"
+    "bun": "1.4.5"
   },
   "dependencies": {
     "js-yaml": "^5.5.0"
