@@ -1,4 +1,5 @@
 ## [Unreleased]
+- **[2026-12-01]**: **Added**: `test-suites.json` — ADR-0106 project-owned test manifest (T-20261129-007 fleet adoption sweep; PM ruling: declared = discovered today, no behavior change). Empty declared-suite set: the repo's real layout is exactly the fleet baseline (flat `scripts/tests/*.test.ts`) plus, where present, the auto-run builtin `unit` (`tests/unit`), so `bun scripts/test-runner.ts all` now provably discovers every real test and fails closed on regressions.
 - **[2026-11-30]**: docs(readme): README section completion per docs-audit punch item P1-11 and variant-contract §README Standard — new **Testing and CI** section (CI entry points + cross-reference to the Quality Gates gate table; no duplication) and new **Documentation Map** section (docs/ tree organized by area: context, usage, setup, ABAP practice, workflow, governance, countries/standards, registries) in README.md and README_ko.md, closing the two gaps the co-news reference README has and this repo lacked. Content-only; no scripts or configuration touched.
 
 
