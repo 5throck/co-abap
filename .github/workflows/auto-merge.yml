@@ -23,7 +23,7 @@ jobs:
        github.event.workflow_run.head_repository.full_name == github.repository)
     steps:
       - name: Merge only after every required check succeeds
-        uses: actions/github-script@f28e40c7f34bde8b3046d885e986cb6290c5673b # v7.0.1
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v7.0.1
         env:
           # Required-approval count, overridable per repository via the
           # AUTOMERGE_MIN_APPROVALS variable (set 0 to restore zero-approval
