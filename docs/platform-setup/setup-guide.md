@@ -89,7 +89,11 @@ Transport release is done by a human outside the AI session. The harness gate al
 
 ### Option A — SAP NetWeaver Trial (NPL) — Local
 
-Recommended for developers without access to a corporate SAP system.
+> **License update (November 17, 2026):** SAP ended developer license renewals for NPL and A4H. An existing NPL installation can be used until its current license expires. Check the expiration date in SAP GUI transaction `SLICENSE`. See [SAP's announcement and FAQ](https://community.sap.com/t5/technology-blog-posts-by-sap/discontinuation-of-the-abap-cloud-developer-trial/bc-p/14519966).
+>
+> **For a new environment:** Use the [SAP BTP ABAP Environment trial](https://developers.sap.com/tutorials/abap-environment-trial-onboarding) to learn ABAP Cloud in ADT. For classic ABAP or SAP GUI workflows in this guide, use a compatible SAP development sandbox with ADT access (see [Option B](#option-b--corporate-sap-system)). The BTP trial is not a drop-in replacement for the full setup in this guide.
+
+The original NPL setup steps below are retained for reference. Do not assume a new installation can be licensed or renewed.
 
 **Step 1**: Download SAP NetWeaver AS ABAP Developer Edition
 - URL: https://developers.sap.com/trials-downloads.html
