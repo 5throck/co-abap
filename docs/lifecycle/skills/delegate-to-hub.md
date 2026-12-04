@@ -4,7 +4,7 @@
 ## Metadata
 - **Skill**: delegate-to-hub
 - **Status**: active
-- **Version**: 1.0.1
+- **Version**: 1.1.0
 - **Owner**: pm
 - **Created**: 2026-11-02
 - **Last Updated**: 2026-11-12
@@ -43,7 +43,7 @@ priority-governance semantics.
 
 ## Metadata
 - **Current Phase**: production
-- **Version**: 1.0.1
+- **Version**: 1.1.0
 - **Owner**: pm
 - **Last Updated**: 2026-11-12
 - **Last Reviewer**: pm
