@@ -252,7 +252,7 @@
       "name": "pm",
       "scope": "root",
       "capability": "pm",
-      "content_hash": "c6002cfba90ddbd1",
+      "content_hash": "d19a507984aa2ebf",
       "version": "1.3.0",
       "mirrors": [
         "agents/pm.md"
@@ -660,8 +660,8 @@
       "name": "delegate-to-hub",
       "scope": "root",
       "capability": "delegate-to-hub",
-      "content_hash": "6a8d68b6e8a283da",
-      "version": "1.0.1",
+      "content_hash": "39a0624ebb24f063",
+      "version": "1.1.0",
       "mirrors": [
         "skills/delegate-to-hub/SKILL.md",
         ".claude/skills/delegate-to-hub/SKILL.md",
@@ -1308,8 +1308,8 @@
       "name": "sync",
       "scope": "root",
       "capability": "sync",
-      "content_hash": "f6ea2e3d62847cd0",
-      "version": "1.11.0",
+      "content_hash": "8cef0e2b3a8257e1",
+      "version": "1.11.1",
       "mirrors": [
         "skills/sync/SKILL.md",
         ".claude/skills/sync/SKILL.md",
