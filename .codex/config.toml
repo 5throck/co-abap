@@ -1,3 +1,4 @@
+project_doc_max_bytes = 131072
 # Agent-shell hardening (config/platforms/protected-paths.json). Execpolicy rules: .codex/rules/default.rules
 sandbox_mode = "workspace-write"
 approval_policy = "on-request"
