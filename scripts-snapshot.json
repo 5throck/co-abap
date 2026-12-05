@@ -1,9 +1,13 @@
 {
-  "created": "2026-12-04",
+  "created": "2026-12-05",
   "variant": "co-abap",
   "l1_source": "templates/common/scripts",
   "scripts": {
     "lib/dev-sync-lock.ts": {
+      "version": "1.0.0",
+      "status": "active"
+    },
+    "helpers/sanitize-strings.ts": {
       "version": "1.0.0",
       "status": "active"
     },
@@ -16,7 +20,7 @@
       "status": "active"
     },
     "agent-lifecycle-audit.ts": {
-      "version": "1.10.0",
+      "version": "1.10.1",
       "status": "active"
     },
     "agent-list.ts": {
@@ -284,7 +288,7 @@
       "status": "active"
     },
     "hooks/agent-model-gate.ts": {
-      "version": "1.3.0",
+      "version": "1.3.1",
       "status": "active"
     },
     "hooks/codex-user-prompt-gate.ts": {
@@ -292,15 +296,15 @@
       "status": "active"
     },
     "hooks/delete-guard.ts": {
-      "version": "1.2.0",
+      "version": "1.2.1",
       "status": "active"
     },
     "hooks/gateguard-fact-force.ts": {
-      "version": "1.3.3",
+      "version": "1.3.4",
       "status": "active"
     },
     "hooks/orca-model-gate.ts": {
-      "version": "1.0.0",
+      "version": "1.0.1",
       "status": "active"
     },
     "hooks/pm-role-bootstrap.ts": {
@@ -308,7 +312,7 @@
       "status": "active"
     },
     "hooks/pm-dispatch-gate.ts": {
-      "version": "1.3.0",
+      "version": "1.3.1",
       "status": "active"
     },
     "hooks/post-write-lifecycle-check.ts": {
@@ -488,7 +492,7 @@
       "status": "active"
     },
     "lib/skills-used.ts": {
-      "version": "1.0.0",
+      "version": "1.0.1",
       "status": "active"
     },
     "helpers/version-bump.ts": {
@@ -520,7 +524,7 @@
       "status": "active"
     },
     "lifecycle-sync-audit.ts": {
-      "version": "1.24.1",
+      "version": "1.24.2",
       "status": "active"
     },
     "lint-instructions.ts": {
@@ -532,7 +536,7 @@
       "status": "active"
     },
     "migrate-quality-gates.ts": {
-      "version": "1.1.2",
+      "version": "1.1.3",
       "status": "active"
     },
     "orca-dispatch.ts": {
@@ -548,7 +552,7 @@
       "status": "active"
     },
     "readme-lifecycle-audit.ts": {
-      "version": "1.1.0",
+      "version": "1.1.1",
       "status": "active"
     },
     "render-pdf-deck.ts": {
@@ -576,7 +580,7 @@
       "status": "active"
     },
     "skill-session-review.ts": {
-      "version": "1.3.0",
+      "version": "1.3.1",
       "status": "active"
     },
     "sync-md.ts": {
@@ -600,7 +604,7 @@
       "status": "active"
     },
     "test-runner.ts": {
-      "version": "1.26.0",
+      "version": "1.26.1",
       "status": "active"
     },
     "handbook/apply-handbook-theme.ts": {
@@ -612,7 +616,7 @@
       "status": "active"
     },
     "handbook/check-a11y.ts": {
-      "version": "1.0.0",
+      "version": "1.0.1",
       "status": "active"
     },
     "handbook/check-authoring.ts": {
@@ -624,11 +628,11 @@
       "status": "active"
     },
     "handbook/check-generated-content.ts": {
-      "version": "1.0.0",
+      "version": "1.0.1",
       "status": "active"
     },
     "handbook/check-i18n-parity.ts": {
-      "version": "1.0.0",
+      "version": "1.0.1",
       "status": "active"
     },
     "handbook/check-labels.ts": {
@@ -640,7 +644,7 @@
       "status": "active"
     },
     "handbook/check-lint.ts": {
-      "version": "1.0.0",
+      "version": "1.0.2",
       "status": "active"
     },
     "handbook/check-search.ts": {
@@ -648,7 +652,7 @@
       "status": "active"
     },
     "handbook/check-spell.ts": {
-      "version": "1.0.0",
+      "version": "1.0.1",
       "status": "active"
     },
     "handbook/check-structure.ts": {
@@ -664,7 +668,7 @@
       "status": "active"
     },
     "handbook/deploy-handbook.ts": {
-      "version": "1.1.1",
+      "version": "1.1.2",
       "status": "active"
     },
     "handbook/extract-copycode.ts": {
@@ -676,11 +680,11 @@
       "status": "active"
     },
     "handbook/handbook-sync-audit.ts": {
-      "version": "1.0.0",
+      "version": "1.0.1",
       "status": "active"
     },
     "handbook/nav-utils.ts": {
-      "version": "1.0.0",
+      "version": "1.0.1",
       "status": "active"
     },
     "handbook/scaffold-handbook.ts": {
@@ -708,7 +712,7 @@
       "status": "active"
     },
     "tests/deploy-readme-patch.test.ts": {
-      "version": "1.0.1",
+      "version": "1.0.2",
       "status": "active"
     },
     "translate-readme.ts": {
@@ -728,7 +732,7 @@
       "status": "active"
     },
     "validate-docs-links.ts": {
-      "version": "1.6.1",
+      "version": "1.6.2",
       "status": "active"
     },
     "validate-md-language.ts": {
@@ -796,7 +800,7 @@
       "status": "active"
     },
     "normalize-registry-provenance.ts": {
-      "version": "1.2.0",
+      "version": "1.2.2",
       "status": "active"
     },
     "verify-skills.ts": {
