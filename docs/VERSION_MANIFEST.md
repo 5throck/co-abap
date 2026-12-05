@@ -1,6 +1,6 @@
 # VERSION_MANIFEST.md
 
-**Generated**: 2026-12-05T05:55:56.230Z
+**Generated**: 2026-12-05T09:11:39.027Z
 **Manifest Version**: 1.0
 **Location**: docs/VERSION_MANIFEST.md
 
@@ -113,7 +113,7 @@
 |------|---------|----------|--------------|
 | agent-create.ts | 1.0.2 | scripts/agent-create.ts | fs, path |
 | agent-delete.ts | 1.0.2 | scripts/agent-delete.ts | fs, path |
-| agent-lifecycle-audit.ts | 1.10.0 | scripts/agent-lifecycle-audit.ts | child_process, fs, path, process |
+| agent-lifecycle-audit.ts | 1.10.1 | scripts/agent-lifecycle-audit.ts | child_process, fs, path, process |
 | agent-list.ts | 1.1.0 | scripts/agent-list.ts | fs, path |
 | agent-verify.ts | 1.0.3 | scripts/agent-verify.ts | fs, path |
 | analyze-git-history.ts | 1.0.2 | scripts/analyze-git-history.ts | child_process |
@@ -124,18 +124,18 @@
 | bootstrap-stages.ts | 1.1.1 | scripts/bootstrap-stages.ts | fs, js-yaml, path |
 | build-search-index.ts | 1.0.0 | scripts/handbook/build-search-index.ts | fs, path |
 | changelog-normalize.ts | 1.0.0 | scripts/changelog-normalize.ts | fs |
-| check-a11y.ts | 1.0.0 | scripts/handbook/check-a11y.ts | path |
+| check-a11y.ts | 1.0.1 | scripts/handbook/check-a11y.ts | path |
 | check-authoring.ts | 1.4.0 | scripts/handbook/check-authoring.ts | fs, path |
 | check-external-links.ts | 1.3.1 | scripts/handbook/check-external-links.ts | http, https, path, url |
-| check-generated-content.ts | 1.0.0 | scripts/handbook/check-generated-content.ts | path |
-| check-i18n-parity.ts | 1.0.0 | scripts/handbook/check-i18n-parity.ts | fs, path |
+| check-generated-content.ts | 1.0.1 | scripts/handbook/check-generated-content.ts | path |
+| check-i18n-parity.ts | 1.0.1 | scripts/handbook/check-i18n-parity.ts | fs, path |
 | check-labels.ts | 1.0.0 | scripts/handbook/check-labels.ts | path |
 | check-links.ts | 1.0.0 | scripts/handbook/check-links.ts | path |
-| check-lint.ts | 1.0.0 | scripts/handbook/check-lint.ts | path |
+| check-lint.ts | 1.0.2 | scripts/handbook/check-lint.ts | path |
 | check-project-meta.test.ts | 1.1.0 | scripts/tests/check-project-meta.test.ts | bun:test |
 | check-project-meta.ts | 1.1.0 | scripts/check-project-meta.ts | child_process, fs, path |
 | check-search.ts | 2.0.0 | scripts/handbook/check-search.ts | fs, path |
-| check-spell.ts | 1.0.0 | scripts/handbook/check-spell.ts | path |
+| check-spell.ts | 1.0.1 | scripts/handbook/check-spell.ts | path |
 | check-structure.test.ts | 1.0.1 | scripts/tests/check-structure.test.ts | bun:test, fs, os, path |
 | check-structure.ts | 1.0.1 | scripts/handbook/check-structure.ts | fs, path |
 | check-symmetry.ts | 1.0.0 | scripts/handbook/check-symmetry.ts | path |
@@ -144,8 +144,8 @@
 | clear-pm-approval.ts | 1.0.0 | scripts/clear-pm-approval.ts | fs |
 | compile-tokens.ts | 1.3.0 | scripts/compile-tokens.ts | fs, path |
 | dependency-audit.ts | 1.4.1 | scripts/dependency-audit.ts | fs, path |
-| deploy-handbook.ts | 1.1.1 | scripts/handbook/deploy-handbook.ts | child_process, fs, path |
-| deploy-readme-patch.test.ts | 1.0.1 | scripts/tests/deploy-readme-patch.test.ts | bun:test, fs, os, path |
+| deploy-handbook.ts | 1.1.2 | scripts/handbook/deploy-handbook.ts | child_process, fs, path |
+| deploy-readme-patch.test.ts | 1.0.2 | scripts/tests/deploy-readme-patch.test.ts | bun:test, fs, os, path |
 | design-lint.ts | 2.6.1 | scripts/design-lint.ts | fs, path |
 | detect-backport.ts | 1.0.0 | scripts/detect-backport.ts | child_process, crypto, fs, path |
 | dev-sync.ts | 1.61.1 | scripts/dev-sync.ts | bun, crypto, fs, path |
@@ -167,21 +167,21 @@
 | generate-version-manifest.ts | 1.14.1 | scripts/generate-version-manifest.ts | bun, child_process, fs, module, path |
 | graph-delta-log.ts | 1.1.1 | scripts/graph-delta-log.ts | child_process, fs, path, url |
 | handbook-doctor.ts | 1.0.1 | scripts/handbook/handbook-doctor.ts | fs, path |
-| handbook-sync-audit.ts | 1.0.0 | scripts/handbook/handbook-sync-audit.ts | fs, path |
+| handbook-sync-audit.ts | 1.0.1 | scripts/handbook/handbook-sync-audit.ts | fs, path |
 | harness-metrics.test.ts | 1.0.0 | scripts/tests/harness-metrics.test.ts | bun:test, fs, os, path |
 | harness-metrics.ts | 1.0.0 | scripts/harness-metrics.ts | child_process, fs, path |
 | install-bun.ts | 1.0.1 | scripts/co-abap/install-bun.ts | bun |
 | install-vsp.ts | 1.2.0 | scripts/co-abap/install-vsp.ts | bun, crypto, fs, path |
-| lifecycle-sync-audit.ts | 1.24.1 | scripts/lifecycle-sync-audit.ts | child_process, crypto, fs, path, process |
+| lifecycle-sync-audit.ts | 1.24.2 | scripts/lifecycle-sync-audit.ts | child_process, crypto, fs, path, process |
 | lint-instructions.ts | 1.0.0 | scripts/lint-instructions.ts | fs, path |
 | md-to-ooxml.ts | 1.2.0 | scripts/md-to-ooxml.ts | fs, path |
-| migrate-quality-gates.ts | 1.1.2 | scripts/migrate-quality-gates.ts | fs, js-yaml, path |
-| nav-utils.ts | 1.0.0 | scripts/handbook/nav-utils.ts | fs, path |
+| migrate-quality-gates.ts | 1.1.3 | scripts/migrate-quality-gates.ts | fs, js-yaml, path |
+| nav-utils.ts | 1.0.1 | scripts/handbook/nav-utils.ts | fs, path |
 | new-requirement.ts | 1.2.0 | scripts/co-abap/new-requirement.ts | fs, path |
-| normalize-registry-provenance.ts | 1.2.0 | scripts/normalize-registry-provenance.ts | fs, path |
+| normalize-registry-provenance.ts | 1.2.2 | scripts/normalize-registry-provenance.ts | fs, path |
 | orca-dispatch.ts | 1.1.0 | scripts/orca-dispatch.ts | fs, os, path |
 | qa-gate.ts | 1.3.0 | scripts/qa-gate.ts | bun, crypto |
-| readme-lifecycle-audit.ts | 1.1.0 | scripts/readme-lifecycle-audit.ts | fs, path, process |
+| readme-lifecycle-audit.ts | 1.1.1 | scripts/readme-lifecycle-audit.ts | fs, path, process |
 | regenerate-agents-md.ts | 1.6.0 | scripts/regenerate-agents-md.ts | fs, path |
 | render-commands.test.ts | 1.1.0 | scripts/tests/render-commands.test.ts | bun:test, fs, os, path |
 | render-commands.ts | 1.1.0 | scripts/render-commands.ts | fs, path |
@@ -202,7 +202,7 @@
 | setup-github-branch-protection.ts | 1.0.1 | scripts/setup-github-branch-protection.ts | bun, fs, os, path |
 | setup.ts | 1.1.0 | scripts/co-abap/setup.ts | bun, fs, path |
 | skill-lifecycle-audit.ts | 1.16.0 | scripts/skill-lifecycle-audit.ts | fs, path, process |
-| skill-session-review.ts | 1.3.0 | scripts/skill-session-review.ts | bun, fs, path |
+| skill-session-review.ts | 1.3.1 | scripts/skill-session-review.ts | bun, fs, path |
 | spec-register.ts | 1.6.1 | scripts/spec-register.ts | fs, path |
 | stub-vsp.ts | 1.1.0 | scripts/tests/fixtures/stub-vsp.ts | fs |
 | sync-agent-mirrors.ts | 1.4.1 | scripts/sync-agent-mirrors.ts | fs, path, url |
@@ -210,7 +210,7 @@
 | sync-skill-status.ts | 1.1.0 | scripts/sync-skill-status.ts | child_process, fs, path, process |
 | sync-skills.ts | 1.11.0 | scripts/sync-skills.ts | fs, path |
 | team-builder.ts | 1.5.0 | scripts/team-builder.ts | fs, path |
-| test-runner.ts | 1.26.0 | scripts/test-runner.ts | fs, os, path |
+| test-runner.ts | 1.26.1 | scripts/test-runner.ts | fs, os, path |
 | toolchain-check.ts | 2.3.0 | scripts/toolchain-check.ts | fs, path |
 | translate-readme.ts | 1.0.0 | scripts/translate-readme.ts | bun, crypto, fs, path, url |
 | typecheck.ts | 1.2.0 | scripts/typecheck.ts | fs, path |
@@ -220,7 +220,7 @@
 | validate-decisions.ts | 1.5.0 | scripts/validate-decisions.ts | child_process, fs, js-yaml, path, process |
 | validate-doc-folder.ts | 1.8.0 | scripts/validate-doc-folder.ts | fs, path |
 | validate-docs-links.test.ts | 1.0.0 | scripts/tests/validate-docs-links.test.ts | bun:test, fs, os, path |
-| validate-docs-links.ts | 1.6.1 | scripts/validate-docs-links.ts | fs, path |
+| validate-docs-links.ts | 1.6.2 | scripts/validate-docs-links.ts | fs, path |
 | validate-handbook.ts | 1.1.0 | scripts/handbook/validate-handbook.ts | child_process, path |
 | validate-md-language.ts | 1.17.0 | scripts/validate-md-language.ts | child_process, fs, path |
 | validate-model-registry.ts | 2.4.0 | scripts/validate-model-registry.ts | fs, path, url |
