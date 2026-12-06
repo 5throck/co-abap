@@ -9,15 +9,14 @@ Run the following local gates before closeout:
 ```bash
 bun run typecheck
 bun run test
-bun scripts/review-baseline.ts --quiet
 bun scripts/audit.ts
 bun scripts/validate-docs-links.ts --all
 gitleaks git --no-banner
 git diff --check
 ```
 
-`review-baseline.ts` is the detached L3 baseline. It reports intentionally absent
-L0 template and propagation tooling as explicit **N/A**, not as a pass. CI runs the
+Run the delivered `audit.ts` for the project baseline. Record L0-only template and
+propagation checks as **N/A**, not as a pass. CI runs the
 Documentation Audit, Secret Scan, Typecheck, and Script Tests jobs. The audit checks
 the repository LF policy; the standalone link validator verifies relative links and
 anchors. Run a local link validation after documentation changes.
@@ -183,4 +182,4 @@ Use `RISK LEVEL DANGEROUS` only for integration tests that modify real SAP data.
 Use TEST-SEAMs to inject mock dependencies without modifying production code interfaces. See skeleton for the full pattern.
 
 ---
-*Maintained by the Harness Engineering Team | Last Updated: 2026-10-13*
+*Maintained by the Harness Engineering Team | Last Updated: 2026-12-06*
