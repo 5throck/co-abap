@@ -1,4 +1,6 @@
 ## [Unreleased]
+- **[2026-12-06]**: chore(upgrade): template sync v0.33.0 (21 file(s) delivered; engine-scaffolded — edit or merge before commit; see templates/CHANGELOG.md v0.33.0)
+
 - **[2026-12-06]**: **Changed**: `project-review` skill v1.3.5 across the canonical `skills/project-review/` plus the five platform mirrors (`.claude`, `.gemini`, `.agents`, `.codex`, `.hermes`), its lifecycle record, and `docs/standards/testing-guidelines.md` — the project copy is ahead of the 0.33.0 template common v1.3.4.
 - **[2026-12-02]**: **Added**: `.github/dependabot.yml` — enables Dependabot version updates (weekly) for the repo package ecosystems and GitHub Actions, matching the fleet configuration.
 - **[2026-12-01]**: **Added**: `test-suites.json` — ADR-0106 project-owned test manifest (T-20261129-007 fleet adoption sweep; PM ruling: declared = discovered today, no behavior change). Empty declared-suite set: the repo's real layout is exactly the fleet baseline (flat `scripts/tests/*.test.ts`) plus, where present, the auto-run builtin `unit` (`tests/unit`), so `bun scripts/test-runner.ts all` now provably discovers every real test and fails closed on regressions.

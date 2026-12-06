@@ -1,5 +1,5 @@
 {
-  "created": "2026-12-05",
+  "created": "2026-12-06",
   "variant": "co-abap",
   "l1_source": "templates/common/scripts",
   "scripts": {
@@ -20,7 +20,7 @@
       "status": "active"
     },
     "agent-lifecycle-audit.ts": {
-      "version": "1.10.1",
+      "version": "1.11.0",
       "status": "active"
     },
     "agent-list.ts": {
@@ -100,7 +100,7 @@
       "status": "active"
     },
     "dev-sync.ts": {
-      "version": "1.61.1",
+      "version": "1.61.2",
       "status": "active"
     },
     "dispatch-parallel.ts": {
@@ -460,7 +460,7 @@
       "status": "active"
     },
     "lib/upgrade-policy.ts": {
-      "version": "1.61.0",
+      "version": "1.63.0",
       "status": "active"
     },
     "lib/template-vintage.ts": {
@@ -604,7 +604,7 @@
       "status": "active"
     },
     "test-runner.ts": {
-      "version": "1.26.1",
+      "version": "1.26.2",
       "status": "active"
     },
     "handbook/apply-handbook-theme.ts": {
