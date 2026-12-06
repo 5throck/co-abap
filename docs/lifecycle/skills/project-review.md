@@ -4,7 +4,7 @@
 ## Metadata
 - **Skill**: project-review
 - **Status**: active
-- **Version**: 1.3.3
+- **Version**: 1.3.5
 - **Owner**: pm
 - **Created**: 2026-07-03
 - **Last Updated**: 2026-11-12
@@ -17,6 +17,7 @@ produces a prioritized, class-tagged findings report persisted to
 docs/reports/, and wires deferred outcomes to recorded follow-ups.
 
 ## Changelog
+- **1.3.5**: merged the delivered context-specific baseline guidance and security reporting rule while retaining project-local metadata and the upstream patch marker.
 - **1.3.3**: delivered to this project via the variant template pipeline; this record's version is normalized to the delivered SKILL.md frontmatter. The workspace-root seed changelog documents through 1.3.2 — the root-level release note for the 1.3.3 bump was not part of the delivered seed.
 - **1.3.1** (2026-09-26): prose fix — Antigravity fallback now references the meeting-facilitation skill instead of the retired `/meeting` slash command (T-20260926-027, spec 2026-09-26-meeting-command-retirement).
 - **1.3.2** (2026-10-08): Step 1.5 full mode corrected to 4 paired slots; review→resync→upgrade loop documented (upstream).
@@ -48,7 +49,7 @@ docs/reports/, and wires deferred outcomes to recorded follow-ups.
 
 ## Metadata
 - **Current Phase**: production
-- **Version**: 1.3.3
+- **Version**: 1.3.5
 - **Owner**: pm
 - **Last Updated**: 2026-11-12
 - **Last Reviewer**: pm

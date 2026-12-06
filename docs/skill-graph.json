@@ -1038,8 +1038,8 @@
       "name": "project-review",
       "scope": "root",
       "capability": "project-review",
-      "content_hash": "fe88edc03acb3612",
-      "version": "1.3.3",
+      "content_hash": "acfff3fa1323d4d3",
+      "version": "1.3.5",
       "mirrors": [
         "skills/project-review/SKILL.md",
         ".claude/skills/project-review/SKILL.md",

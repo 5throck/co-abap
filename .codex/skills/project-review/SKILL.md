@@ -14,8 +14,8 @@ description: >
   phase schema changes, workspace-schema.json modified, new variant added);
   QA escalation from auditor (audit.ts ERROR >= 3 or security Critical finding).
 owner: pm
-version: 1.3.3
-last_reviewed: 2026-10-08
+version: 1.3.5
+last_reviewed: 2026-12-05
 prerequisites: []
 metadata:
   type: process
@@ -55,33 +55,15 @@ Run the validator battery and record results — this is (a) the report's Baseli
 section and (b) the reference for classifying findings as `script-gap` later.
 
 <!-- LOCAL-PATCH(upstream-request: UR-2): detection marker is root template-version.txt, not legacy .claude/template-version.txt -->
-**Detached L3 project** (no `templates/`, with root `template-version.txt` and
-`docs/context.md`): run the local consolidated baseline:
+Determine the context before choosing commands. At the workspace root (L0), run
+`bun scripts/review-baseline.ts` (`--quiet` for summary only). This read-only
+runner reports ten checks, including L0-only template and fleet checks. Record
+its PASS/FAIL/WARN results; use its output for the current check list.
 
-```bash
-bun scripts/review-baseline.ts
-```
-
-It runs only delivered, applicable L3 checks and reports `validate-templates` and
-`propagate-to-templates` as **N/A** because they require the L0 template source tree.
-Do not treat unavailable L0 tooling as a pass or failure. The lifecycle audit likewise
-reports an explicit **[SKIP]** for L0-owned skill-review freshness and lifecycle records:
-L3 copies inherit that reviewed evidence from their L0 SSOT, and local upgrade commits
-are delivery events rather than unreviewed authoring changes.
-
-**Workspace/template context**: run the full validator battery below. Individual commands:
-
-```bash
-bun scripts/audit.ts                              # workspace standards
-bun scripts/validate-templates.ts                 # template/variant integrity + L1 parity
-bun scripts/verify-scripts.ts --verify            # SCRIPTS.md registry sync
-bun run agent-lifecycle-audit                     # agent health
-bun run skill-lifecycle-audit                     # skill health
-bun scripts/propagate-to-templates.ts --check-drift  # L1↔L2 drift (tolerate gemini-settings)
-```
-
-Record per script: PASS/FAIL/WARN counts. In variant projects, run the project's own
-`bun scripts/audit.ts` instead of the root battery.
+In a scaffolded variant or project, run `bun scripts/audit.ts` from that project
+instead. The consolidated runner is L0-only and is not delivered to projects.
+Record the project audit result and mark L0-only checks **N/A**; do not report
+those checks as passed or attempt to run a missing project-local baseline runner.
 
 If the baseline already shows ≥3 ERRORs, triage those FIRST (T-03) — agents may still be
 dispatched for non-machine-detectable classes, but don't let agents re-discover what the
@@ -231,6 +213,7 @@ Route findings by Class — do not default to "fix everything now".
 | Validator-hardening ticket | Any `script-gap` finding | Same `create --manual`, title prefixed `validator-hardening:` — tracks the ratchet loop until a standing check exists |
 
 Rules:
+- Deferred security findings use a generic ticket and an opaque `PRIV-` pointer; never copy findings verbatim (ADR-0110).
 - Ticket titles in English, one actionable sentence.
 - Record ticket IDs back into the persisted report's "Action wiring" section.
 - `bun scripts/ticket.ts` is workspace-root only (L0); in variant projects, record
