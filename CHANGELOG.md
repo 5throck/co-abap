@@ -1,4 +1,5 @@
 ## [Unreleased]
+- **[2026-12-06]**: docs(readme): add a **🎥 Video Walkthrough** section to README.md and README_ko.md linking "SAP ABAP Vibe Coding via Harness Engineering" (SungHyuk Park) with a clickable thumbnail; footer date refreshed, and the Korean footer now uses the audited `최근 업데이트` literal. Content-only; no scripts or configuration touched.
 - **[2026-12-06]**: chore(upgrade): template sync v0.33.0 (21 file(s) delivered; engine-scaffolded — edit or merge before commit; see templates/CHANGELOG.md v0.33.0)
 
 - **[2026-12-06]**: **Changed**: `project-review` skill v1.3.5 across the canonical `skills/project-review/` plus the five platform mirrors (`.claude`, `.gemini`, `.agents`, `.codex`, `.hermes`), its lifecycle record, and `docs/standards/testing-guidelines.md` — the project copy is ahead of the 0.33.0 template common v1.3.4.

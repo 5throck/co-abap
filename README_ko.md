@@ -1,5 +1,5 @@
 ---
-translated_from_hash: b64acacba0b431c25f7bcd1297a8770f8fabe1b9e4cd28223a35e1035d819292
+translated_from_hash: b3d027a2152796b596f75a3716297c99088a16020dc53c2c9939eccb81c6e4ab
 lang: ko
 lang_reason: source-material
 ---
@@ -21,6 +21,12 @@ lang_reason: source-material
 - **문서 우선 접근법**: 모든 아키텍처 결정, 워크플로우, 비즈니스 규칙은 코드 작성 전에 문서화됩니다.
 - **역할 기반 협업**: PM, 분석가, 개발자, 아키텍트 등 전문 에이전트에게 작업이 위임되며, 인간 소프트웨어 엔지니어링 팀처럼 통합 거버넌스 모델 하에 운영됩니다.
 - **저장소를 두뇌로**: ABAP 소스 코드는 SAP 시스템 내에 직접 존재하지만, 이 저장소는 AI 에이전트가 SAP 환경을 관리하는 데 사용하는 **지능, 로직, 아키텍처 프레임워크**(하네스)를 추적합니다.
+
+## 🎥 영상 워크스루
+
+[![SAP ABAP Vibe Coding via Harness Engineering — 영상 워크스루](https://i.ytimg.com/vi/3p8HRN-YhiQ/hqdefault.jpg)](https://www.youtube.com/watch?v=3p8HRN-YhiQ)
+
+[SungHyuk Park](https://www.youtube.com/@SungHyukPark1997)이 소개하는 **SAP ABAP Vibe Coding via Harness Engineering** 영상 워크스루입니다.
 
 ## 새 소식 (2026-11)
 
@@ -291,4 +297,4 @@ ATC(`SAP(action=test, type=atc)`, Priority-1 발견 0건).
 
 ---
 
-*Harness Engineering 팀이 유지 관리 | 최종 업데이트: 2026-11-29*
+*Harness Engineering 팀이 유지 관리 | 최근 업데이트: 2026-12-06*
