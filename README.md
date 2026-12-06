@@ -1,5 +1,5 @@
 ---
-content_hash: b64acacba0b431c25f7bcd1297a8770f8fabe1b9e4cd28223a35e1035d819292
+content_hash: b3d027a2152796b596f75a3716297c99088a16020dc53c2c9939eccb81c6e4ab
 ---
 # Harness Engineering for SAP ABAP
 
@@ -19,6 +19,12 @@ Key principles of Harness Engineering include:
 - **Document-First Approach**: All architectural decisions, workflows, and business rules are documented before any code is written.
 - **Role-Based Collaboration**: Tasks are delegated to specialized agents (PM, Analysts, Developers, Architects) operating under a unified governance model, much like a human software engineering team.
 - **Repository as a Brain**: While ABAP source code resides directly within the SAP system, this repository tracks the **intelligence, logic, and architectural framework** (the Harness) used by AI agents to manage the SAP environment.
+
+## 🎥 Video Walkthrough
+
+[![SAP ABAP Vibe Coding via Harness Engineering — video walkthrough](https://i.ytimg.com/vi/3p8HRN-YhiQ/hqdefault.jpg)](https://www.youtube.com/watch?v=3p8HRN-YhiQ)
+
+A walkthrough by [SungHyuk Park](https://www.youtube.com/@SungHyukPark1997): **SAP ABAP Vibe Coding via Harness Engineering**.
 
 ## What's New (2026-11)
 
@@ -288,4 +294,4 @@ See [LICENSE](LICENSE) for details.
 
 ---
 
-*Maintained by the Harness Engineering Team | Last Updated: 2026-11-30*
+*Maintained by the Harness Engineering Team | Last Updated: 2026-12-06*
