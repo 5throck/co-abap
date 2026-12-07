@@ -4,13 +4,14 @@
 
 | Date | Summary |
 |------|---------|
+| [2026-12-08](2026-12-08.md) | chore(delivery): add scripts/lib/spec-record-gates.ts v1.0.0 with its SCRIPTS.md row (T-20261207-006 delivery follow-up) |
 | [2026-12-07](2026-12-07.md) | chore(delivery): add scripts/battery.ts v1.2.0 and its SCRIPTS.md row (T-20261206-008) |
 | [2026-12-06](2026-12-06.md) | chore(skills): project-review v1.3.5 + testing guidelines |
 | [2026-12-05](2026-12-05.md) | chore(codex): increase project instruction limit |
 | [2026-12-04](2026-12-04.md) | chore(upgrade): template upgrade wave 2026-12-04 (adopt-template dispositions) |
 | [2026-12-02](2026-12-02.md) | fix(hygiene): memory sections, U+FEFF escape, and package.json alignment (T-20261202-015, T-20261202-016) |
 | [2026-12-01](2026-12-01.md) | chore(scripts): workspace sync (5 files) |
-| [2026-11-30](2026-11-30.md) | chore: upgrade template to 0.32.2 - sync wave 2026-11-30 (post-release main state + promotion backport) |
+| 2026-11-30 | chore: upgrade template to 0.32.2 - sync wave 2026-11-30 (post-release main state + promotion backport) |
 | 2026-11-29 | upgrade template to 0.32.2 |
 | 2026-11-28 | chore: upgrade template to 0.31.0 - nightly sync wave 2026-11-28 (core scripts + common skills mirrors) |
 | 2026-11-27 | fix(scripts): S2 variant-hash standalone-checkout stability — resolveVariantName derives from the checkout's own variant.json (CI co-abap PR audit fix) |
