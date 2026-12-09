@@ -22,7 +22,7 @@
  * @module dispatch
  */
 
-// LOCAL-PATCH(upstream-request: pending): co-abap retains the --platform/--plan
+// LOCAL-PATCH(upstream-request: U-20261209-002): co-abap retains the --platform/--plan
 // fan-out alias over dispatch-parallel.ts 2.4.1. Reconcile the two dispatch
 // entry points template-side before the fork is dropped.
 
@@ -243,7 +243,7 @@ CONFIGURATION:
 async function runParallel(args: string[]): Promise<void> {
   console.log("🚀 Parallel Dispatch Mode\n");
 
-  // LOCAL-PATCH(upstream-request: pending): co-abap CLI fan-out alias. The plan
+  // LOCAL-PATCH(upstream-request: U-20261209-002): co-abap CLI fan-out alias. The plan
   // row (--platform/--plan/--max-parallel) is executed by dispatch-parallel.ts.
   if (args.includes("--platform") || args.includes("--plan")) {
     const mod = await import("./dispatch-parallel.ts");

@@ -1,6 +1,6 @@
 # VERSION_MANIFEST.md
 
-**Generated**: 2026-12-09T07:39:19.873Z
+**Generated**: 2026-12-09T08:11:08.450Z
 **Manifest Version**: 1.0
 **Location**: docs/VERSION_MANIFEST.md
 
@@ -35,7 +35,7 @@
 | interface-expert | agents/interface-expert.md | medium | claude-sonnet-5-5 | 2026-10-28 |
 | le-analyst | agents/le-analyst.md | medium | claude-sonnet-5-5 | 2026-11-07 |
 | mm-analyst | agents/mm-analyst.md | medium | claude-sonnet-5-5 | 2026-11-07 |
-| pm | agents/pm.md | medium | inherit | 2026-12-04 |
+| pm | agents/pm.md | medium | inherit | 2026-12-09 |
 | pp-analyst | agents/pp-analyst.md | medium | claude-sonnet-5-5 | 2026-11-07 |
 | public-data-analyst | agents/public-data-analyst.md | medium | claude-sonnet-5-5 | 2026-11-15 |
 | read-only-analyst | agents/read-only-analyst.md | medium | claude-sonnet-5-5 | 2026-10-28 |

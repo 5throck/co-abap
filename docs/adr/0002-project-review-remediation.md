@@ -39,3 +39,15 @@ and line-ending enforcement.
 The project has a deterministic local quality baseline and explicit CI controls.
 Security-sensitive MCP features require local, deliberate opt-in. L3 projects do not
 misreport intentionally absent L0 tooling as passing or failing checks.
+
+## Amendment (2026-12-09, T-20261209-013)
+
+Item 3's N/A-reporting vehicle was the project-side `scripts/review-baseline.ts` runner.
+That script was retired at the 0.18.0 template wave (commit 78adacd, 2026-10-13) when its
+checks moved into the delivered template (`scripts/audit.ts`, `scripts/check-project-meta.ts`
+and the CI docs-link step); `git ls-files scripts/review-baseline.ts` is empty at HEAD and
+`scripts/SCRIPTS.md` records it as retired. The obligation in item 3 still stands — a
+detached L3 baseline reports intentionally absent L0-only assets as explicit **N/A**, never
+as pass or fail — but it is now carried by the delivered audit/CI baseline, not by a
+project-side review-baseline script. See `docs/upstream-fix-list.md` UR-1 for the retirement
+record. Original item text is left as written so the history stays readable.
