@@ -406,9 +406,9 @@ The PM Agent follows a three-level inheritance model: **L0 (workspace root base)
 When leading execution and improvement tasks, PM MUST use the 3-Tier model strategy:
 
 <!-- WORKSPACE-MANAGED: tier-model-mapping -->
-- **High-tier**: Complex reasoning, architectural design, planning (claude-opus-5-5 / gemini-4-carbon / gpt-6.2-sol / glm-5.4)
-- **Medium-tier**: Code review, testing, PR review, quality gates (claude-sonnet-5-5 / gemini-4-hydrogen / gpt-6.1-terra / glm-5.3-flash)
-- **Low-tier**: Fast, repetitive coding, script maintenance (claude-haiku-5-5 / gemini-3.8-flash / gpt-6-luna / glm-5.3-flash)
+- **High-tier**: Complex reasoning, architectural design, planning (claude-opus-5-5 / deepseek-v4-pro / gemini-4-carbon / gpt-6.2-sol / glm-5.4)
+- **Medium-tier**: Code review, testing, PR review, quality gates (claude-sonnet-5-5 / deepseek-flash / gemini-4-neon / gpt-6.1-terra / glm-5.3-flash)
+- **Low-tier**: Fast, repetitive coding, script maintenance (claude-haiku-5-5 / deepseek-flash / gemini-4-hydrogen / gpt-6-luna / glm-5.3-flash)
 <!-- /WORKSPACE-MANAGED -->
 <!-- WORKSPACE-MANAGED: tier-model-mapping -->
 > **Note**: The `Model` column below shows the Claude Code short alias (`sonnet`/`opus`/`haiku`/`fable`) actually passed to the `Agent()` tool's `model` parameter — not the registry ID (e.g. `claude-sonnet-5-5`). See [CLAUDE.md — Execution Plan Boilerplate](CLAUDE.md#execution-plan-boilerplate) for the registry-ID → alias translation table. On Gemini/Antigravity, use the literal model ID instead (see GEMINI.md's equivalent example). Hermes maps to the claude model ids (it validates against the claude column), and Z.AI (zai) models take reasoning levels low/high/max (default max); workspace dispatch posture is reasoning level **high** for all tiers. zcode (ZCode harness) resolves models via the zai column.
@@ -440,7 +440,7 @@ Deferred governance decisions (e.g. an ADR's soak-period gate) are tracked as `k
 
 ### Universal Design Gate (ADR-0074)
 
-Every code change at any tier (L0–L3) must carry spec activity: create/update a design doc at `docs/designs/<spec-id>-design.md` and register it (`bun scripts/spec-register.ts --file <design-doc> --source manual --status implemented`) before `/sync`. The sync-time spec-check (`audit.ts --spec-check`, dev-sync step 3.9) blocks commits without it; trivial changes use `--spec-exempt=E1..E5` (AGENTS.md §5.1.1). Project registries (`docs/specs/registry.json`) are add-if-missing seeds — upgrades never overwrite or prune project entries.
+Every code change at any tier (L0–L3) must carry spec activity: create/update a design doc at `docs/designs/<spec-id>-design.md` and register it (`bun scripts/spec-register.ts --file <design-doc> --source manual --status implemented`) before `/sync`. The sync-time spec-check (`audit.ts --spec-check`, dev-sync step 3.9) blocks commits without it; trivial changes use `--spec-exempt=E1..E5` ([docs/governance/agents/execution-plan-templates.md §5.1.1](docs/governance/agents/execution-plan-templates.md#511-design-gate-exemptions)). Project registries (`docs/specs/registry.json`) are add-if-missing seeds — upgrades never overwrite or prune project entries.
 
 ### LLM Work Routing Policy (ADR-0078)
 
@@ -460,7 +460,7 @@ The tier of a dispatched subagent selects the model that the platform dispatch m
 
 ## Hub-and-Spoke Topology
 
-Hubs (co-develop, co-design, co-security, co-work) own their domain doctrine and tools as SERVICE PROVIDERS to variant projects, not as superior organizations — co-work owns general business-collaboration doctrine (the analyst/content-writer/ms365-expert/project-coordinator/technical-writer family). Routine quality gates (code review, security scan, local QA) run LOCALLY through each project's own PM Gateway. Hard problems in dev/design/security domains escalate to the hub via delegation (the channel activates in Phase 3; until then use the upstream-request path per the governance workflow, docs/governance/agents/workflows.md). Security incidents are classified locally without pre-authorization: SEV1 = confirmed secret/credential exposure in a tracked repo → tell the user in chat at once, keep the detail in a private record outside the repository, block pushes, and file no tracked ticket until containment; SEV2 = exploitable shared-infrastructure vulnerability → same-day report to the user and the hub security PM through the private record, no tracked ticket until the fix ships; SEV3 = routine finding → normal tickets in generic wording only (ADR-0110). Final adjudication for any hub-spoke conflict: workspace-root PM. Operating runbook: docs/guides/hub-operator-guide.md (workspace root — not delivered to variant projects).
+Hubs (co-develop, co-design, co-security, co-work) own their domain doctrine and tools as SERVICE PROVIDERS to variant projects, not as superior organizations — co-work owns general business-collaboration doctrine (the analyst/content-writer/ms365-expert/project-coordinator/technical-writer family). Routine quality gates (code review, security scan, local QA) run LOCALLY through each project's own PM Gateway. Hard problems in dev/design/security domains escalate to the hub via delegation tickets — the channel is live under ADR-0103's 90-day adoption gate (procedure: the `delegate-to-hub` skill). Security incidents are classified locally without pre-authorization: SEV1 = confirmed secret/credential exposure in a tracked repo → tell the user in chat at once, keep the detail in a private record outside the repository, block pushes, and file no tracked ticket until containment; SEV2 = exploitable shared-infrastructure vulnerability → same-day report to the user and the hub security PM through the private record, no tracked ticket until the fix ships; SEV3 = routine finding → normal tickets in generic wording only (ADR-0110). Final adjudication for any hub-spoke conflict: workspace-root PM. Operating runbook: docs/guides/hub-operator-guide.md (workspace root — not delivered to variant projects).
 
 <!-- COMMON-AGENTS:END -->
 ## §4: Other Workflows
