@@ -23,3 +23,13 @@ The harness must behave identically on every supported AI tool: same SAP allow/d
 ## Consequences
 
 One enforcement path to audit. On-device verification is outstanding. See [ADR-0006](0006-sap-approval-security-model.md) and [ADR-0007](0007-parallel-dispatch-grants.md).
+
+## Amendment (2026-12-09, T-20261209-013)
+
+Item 7 names `config/commands` as the command source. The source of record in this
+project is the platform command directory `.claude/commands/*.md`, rendered to
+`.gemini/commands/*.toml` by `scripts/render-commands.ts` (`--check` fails on drift).
+The delivered `config/` tree holds `platforms/` and `sap-action-policy.json` only;
+there is no `config/commands` directory. The decision above is unchanged — one source,
+rendered per platform, same parity obligation — only the path is corrected. Original
+item text is left as written so the history stays readable.

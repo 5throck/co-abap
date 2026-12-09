@@ -1,4 +1,5 @@
 ## [Unreleased]
+- **[2026-12-09]**: docs(adr): correct two ADR drift items found by the fleet ADR-execution audit (T-20261209-013, docs-only) — ADR-0005 item 7 now carries a dated amendment naming the real command source (`.claude/commands/*.md` rendered to `.gemini/commands/*.toml` by `scripts/render-commands.ts`; `config/commands` is not delivered) and ADR-0002 item 3's amendment records that its N/A-reporting vehicle `scripts/review-baseline.ts` was retired at the 0.18.0 wave (2026-10-13) with the obligation now carried by the delivered audit/CI baseline. `scripts/dispatch.ts` LOCAL-PATCH marker now cites its filed upstream request U-20261209-002.
 - **[2026-12-06]**: docs(readme): add a **🎥 Video Walkthrough** section to README.md and README_ko.md linking "SAP ABAP Vibe Coding via Harness Engineering" (SungHyuk Park) with a clickable thumbnail; footer date refreshed, and the Korean footer now uses the audited `최근 업데이트` literal. Content-only; no scripts or configuration touched.
 - **[2026-12-06]**: chore(upgrade): template sync v0.33.0 (21 file(s) delivered; engine-scaffolded — edit or merge before commit; see templates/CHANGELOG.md v0.33.0)
 
