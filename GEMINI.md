@@ -115,8 +115,10 @@ Interact with spawned agents via their unique `conversationID`.
 #### Cost Optimization (3-Tier Model Strategy)
 The High/Medium/Low tier concept and its usage rules are the Single Source of Truth in [AGENTS.md §3.6 3-Tier Strategy](AGENTS.md#36-3-tier-strategy). Gemini/Antigravity's model-ID mapping (overridden per subagent invocation when appropriate):
 - **High-tier** → `gemini-4-carbon`
-- **Medium-tier** → `gemini-4-hydrogen` (no thinking parameter)
-- **Low-tier** → `gemini-3.8-flash` (no thinking parameter)
+- **Medium-tier** → `gemini-4-neon` (thinking levels: low, medium, high, xhigh)
+- **Low-tier** → `gemini-4-hydrogen` (thinking levels: low, medium, high, xhigh)
+
+Orca dispatch: tier-pinned launches go through `bun scripts/orca-dispatch.ts <agent> --platform <platform>`; the route table, flags and evidence log are in [`docs/guides/orca-platform-integration.md`](docs/guides/orca-platform-integration.md).
 <!-- COMMON-GEMINI:END -->
 
 <!-- COMMON-GEMINI:START -->
@@ -302,7 +304,7 @@ This project contains a `.claude/` directory. To prevent configuration drift and
 
 ---
 
-*Last Updated: 2026-11-29 — resynced Gemini-Specific & Antigravity Workflows with the current
+*Last Updated: 2026-12-09 — resynced Gemini-Specific & Antigravity Workflows with the current
 templates/common/GEMINI.md baseline (Role Declaration, Language Policy, Execution Plan
 Boilerplate, Git & PR Additions, Pre-Edit Quality Gate had drifted out of sync — only 1 of 4
 COMMON-GEMINI markers remained); kept all vsp/ABAP-specific content (Session Start Checklist,

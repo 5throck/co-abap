@@ -1,5 +1,39 @@
 #!/usr/bin/env bun
-// @version 1.2.0
+// @version 1.4.0
+// v1.4.0 (2026-12-09, T-20261209-001 — design
+//          docs/designs/2026-12-09-fleet-delivery-integrity-design.md D3):
+//          membership requires a `.git` DIRECTORY. v1.3.0 excluded `.git`-as-FILE
+//          (linked worktrees) but a directory with NO `.git` at all still fell
+//          through isLinkedWorktree() (false) and was pushed as a member —
+//          Projects/co-security-worktrees (an empty, non-git directory) made
+//          fleet-list report 17 members over a 16-project fleet and
+//          fleet-script-parity report 209 phantom deliveryGaps. Now:
+//          `.git` FILE → skip (kind "linked-worktree", reported); NO `.git` →
+//          skip (kind "no-git", reported); `.git` DIRECTORY → member.
+//          skippedFleetDirs() is the full skip view; skippedLinkedWorktrees()
+//          keeps its v1.3.0 contract (worktree skips only) for existing
+//          consumers. isFleetProjectPath() applies the same structural rule, so
+//          a non-existent / `.git`-less path is never a fleet member path.
+//          Registry exclusions, the co-* naming rule, and the one-readdir-pass
+//          member/skip derivation are unchanged.
+// v1.3.1 (2026-12-07, merge renumber): the header citation follows the
+//          governance ticket to T-20261207-020 (main minted -019 concurrently);
+//          comment-only — no behavior, membership, or delivery change.
+// v1.3.0 (2026-12-07, T-20261207-020 — spec
+//          docs/designs/2026-12-07-fleet-worktree-exclusion-design.md): a directory
+//          under Projects/ whose `.git` is a FILE is a LINKED GIT WORKTREE (or a
+//          submodule checkout), never a fleet member. Added structurally —
+//          isLinkedWorktree() stats .git, no name pattern — and applied at the one
+//          membership derivation shared by listFleetProjects() and
+//          isFleetProjectPath(). Defect it closes: Projects/co-security-wt-<slug>
+//          (a live worktree of Projects/co-security on another session's feature
+//          branch) carried its own template-version.txt, so the co-* name rule
+//          admitted it and fleet-list reported 17 members over a 16-project fleet;
+//          an upgrade driven by that list would have written a co-security delivery
+//          inside another session's active worktree. skips are REPORTED through
+//          skippedLinkedWorktrees() so list consumers print them instead of hiding
+//          them. Registry exclusions, the co-* naming rule, `.git`-is-a-directory
+//          members, and a `.git`-less directory all keep their v1.2.0 behavior.
 // v1.2.0 (2026-11-09, CI fix PR #1935): tenantLoopRegistryPath() honors the
 //          CO_WORKSPACE_TENANT_LOOP_REGISTRY_FILE env seam (absolute path to
 //          the registry FILE) — single resolution point so tests can point
@@ -50,7 +84,7 @@
 // every fleet-iteration tool hard-fails rather than guessing (fail-closed,
 // mirroring helpers/hub-topology.ts).
 
-import { existsSync, readdirSync, readFileSync, realpathSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, realpathSync, statSync } from "node:fs";
 import { basename, dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
 
 /** Repo root when a caller omits one: scripts/lib/ → the checkout root. */
@@ -214,35 +248,173 @@ export function isFleetMember(name: string, exclusions: ReadonlySet<string> = ex
 }
 
 /**
+ * Structural linked-worktree test: `<dir>/.git` is a FILE, not a directory.
+ *
+ * git writes a `.git` FILE (`gitdir: <path>`) when a checkout is linked to
+ * another repository — `git worktree add`, and submodule checkouts. Such a
+ * directory is a view onto ANOTHER repository's history, not an independent
+ * project: it shares the parent's object store, carries the parent's branches,
+ * and may be the working tree of a concurrent session. It can never be a fleet
+ * member (spec 2026-12-07-fleet-worktree-exclusion-design §3).
+ *
+ * Deliberately structural: the `.git` entry's own type decides. Names are
+ * irrelevant (`co-security-wt-20261207-svg-rail` is a symptom, not the rule),
+ * a `.git` DIRECTORY stays an ordinary member, and a directory with no `.git`
+ * at all keeps its v1.2.0 behavior (not this rule's business).
+ */
+export function isLinkedWorktree(dir: string): boolean {
+  try {
+    return statSync(join(dir, ".git")).isFile();
+  } catch {
+    return false; // absent / unreadable / a directory → not a linked worktree
+  }
+}
+
+/**
+ * Structural independent-checkout test: `<dir>/.git` is a DIRECTORY.
+ *
+ * v1.4.0 (2026-12-09, design docs/designs/2026-12-09-fleet-delivery-integrity-design.md
+ * D3): this is the membership admission predicate. A directory under Projects/ with
+ * no `.git` at all is not a checkout of anything — it is a husk (an empty
+ * `Projects/co-security-worktrees` was admitted and inflated the fleet to 17). The
+ * chained rule is total: `.git` file → linked worktree (skip), `.git` directory →
+ * member, no `.git` → not a member (skip, reported).
+ */
+export function isGitCheckoutDir(dir: string): boolean {
+  try {
+    return statSync(join(dir, ".git")).isDirectory();
+  } catch {
+    return false; // absent / unreadable / a file → not an independent checkout
+  }
+}
+
+/** One skipped directory under Projects/, as reported to the operator. */
+export interface FleetSkip {
+  /** Directory name under Projects/ (co-* shape — it matched the naming rule). */
+  id: string;
+  /** Projects/<name>, forward-slash normalized (the membership path shape). */
+  path: string;
+  /** Why the directory is not a member (v1.4.0 adds "no-git"). */
+  kind: "linked-worktree" | "no-git";
+  /** Operator-facing reason. */
+  reason: string;
+}
+
+/** @deprecated v1.4.0 name kept as an alias — a skip record is no longer worktree-only.
+ *  Consumers that need every skip use skippedFleetDirs(). */
+export type LinkedWorktreeSkip = FleetSkip;
+
+/** The `gitdir:` target recorded in a linked worktree's `.git` file, or null. */
+function linkedWorktreeGitDir(dir: string): string | null {
+  try {
+    const line = readFileSync(join(dir, ".git"), "utf-8").match(/^gitdir:\s*(.+)$/m);
+    return line ? line[1].trim() : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * One-line operator reason for a linked-worktree skip. Names the structural
+ * proof (`.git` is a file) and the gitdir target, so an operator can see which
+ * checkout the directory belongs to — the whole point of reporting the skip.
+ */
+export function linkedWorktreeReason(dir: string): string {
+  const gitdir = linkedWorktreeGitDir(dir);
+  return gitdir === null
+    ? "linked git worktree: .git is a file (gitdir target unreadable), not an independent checkout"
+    : `linked git worktree: .git is a file (gitdir: ${gitdir}), so this is a checkout of another repository, not an independent project`;
+}
+
+/** Operator reason for a `.git`-less directory skip (v1.4.0). Names the structural
+ *  proof and the consequence, so the operator can tell an empty husk from a real
+ *  project whose checkout was destroyed. */
+export function noGitReason(dir: string): string {
+  return `${join(dir, ".git")} is absent — not a git checkout, so not an independent project (fleet membership requires a .git DIRECTORY); remove the directory or initialise it`;
+}
+
+/**
  * Fleet member paths, sorted: Projects/<name> for every co-* directory under
- * Projects/ minus the registry exclusions. Projects/ absent → []. Does NOT
- * filter transient PR working checkouts — compose with
+ * Projects/ that IS an independent git checkout (a `.git` DIRECTORY), minus the
+ * registry exclusions. Linked-worktree husks (`.git` is a file) and `.git`-less
+ * directories are skipped and reported (skippedFleetDirs()). Projects/ absent
+ * → []. Does NOT filter transient PR working checkouts — compose with
  * lib/git-aware-scan.ts filterTransientCheckouts() where that behavior
  * already exists (skill-graph-fleet-report.ts); transient semantics are
  * unchanged by this module (design §5).
+ *
+ * Member and skip sets come from ONE readdir pass (deriveFleet()), so a
+ * consumer printing both can never show a path that is neither a member nor a
+ * reported skip. Silent skips are the defect this rule exists to prevent.
  */
 export function listFleetProjects(root: string = defaultRoot()): string[] {
+  return deriveFleet(root).members;
+}
+
+/**
+ * Linked-worktree husks under Projects/ that the membership derivation skips,
+ * sorted by path. Retained with its v1.3.0 contract (worktree skips only); use
+ * skippedFleetDirs() for every skip (v1.4.0 adds `.git`-less directories).
+ * Same failure semantics as listFleetProjects() (malformed registry throws).
+ */
+export function skippedLinkedWorktrees(root: string = defaultRoot()): FleetSkip[] {
+  return deriveFleet(root).skipped.filter((s) => s.kind === "linked-worktree");
+}
+
+/**
+ * Every Projects/ directory the membership derivation rejected, sorted by path —
+ * linked worktrees (`.git` is a file) AND `.git`-less directories (v1.4.0). The
+ * member set and this set come from ONE readdir pass, so a path is either a member
+ * or a reported skip, never silently neither (design §4 loudness rule).
+ */
+export function skippedFleetDirs(root: string = defaultRoot()): FleetSkip[] {
+  return deriveFleet(root).skipped;
+}
+
+/**
+ * The single membership derivation. Both public views (members, skipped) come from
+ * this one readdir pass so they cannot disagree.
+ */
+function deriveFleet(root: string): { members: string[]; skipped: FleetSkip[] } {
   const exclusions = excludedFleetIds(root);
   const dir = join(root, "Projects");
-  if (!existsSync(dir)) return [];
-  const out: string[] = [];
+  if (!existsSync(dir)) return { members: [], skipped: [] };
+  const members: string[] = [];
+  const skipped: FleetSkip[] = [];
   for (const e of readdirSync(dir, { withFileTypes: true })) {
-    if (e.isDirectory() && isFleetMember(e.name, exclusions)) {
-      // Forward-slash normalized (design §5 "Projects/<name>"): every node fs
-      // API accepts '/' on Windows, and platform-independent output keeps the
-      // CLI/JSON contracts and consumer string handling deterministic.
-      out.push(join("Projects", e.name).replace(/\\/g, "/"));
+    if (!e.isDirectory() || !isFleetMember(e.name, exclusions)) continue;
+    // Forward-slash normalized (design §5 "Projects/<name>"): every node fs
+    // API accepts '/' on Windows, and platform-independent output keeps the
+    // CLI/JSON contracts and consumer string handling deterministic.
+    const rel = join("Projects", e.name).replace(/\\/g, "/");
+    const abs = join(dir, e.name);
+    if (isLinkedWorktree(abs)) {
+      skipped.push({ id: e.name, path: rel, kind: "linked-worktree", reason: linkedWorktreeReason(abs) });
+      continue;
     }
+    // v1.4.0: a `.git`-less directory is a husk, not a project.
+    if (!isGitCheckoutDir(abs)) {
+      skipped.push({ id: e.name, path: rel, kind: "no-git", reason: noGitReason(abs) });
+      continue;
+    }
+    members.push(rel);
   }
-  return out.sort();
+  return {
+    members: members.sort(),
+    skipped: skipped.sort((a, b) => (a.path < b.path ? -1 : a.path > b.path ? 1 : 0)),
+  };
 }
 
 /**
  * Path-form guard for single-project tools (design §6 B-class refusals):
  * true when <path> resolves to a fleet member directory — i.e. exactly
- * <root>/Projects/<member-name>. Relative paths resolve against root (the
- * way a tool running with cwd=root would); a bare name ('co-hr') is
- * rejected: this is a path guard, not a name guard.
+ * <root>/Projects/<member-name>, not a registry-excluded id, and an independent
+ * git checkout (a `.git` DIRECTORY — the same structural rule
+ * listFleetProjects() applies, so the write-side guard and the derived list can
+ * never disagree about a directory). Relative paths resolve against root (the
+ * way a tool running with cwd=root would); a bare name ('co-hr') is rejected:
+ * this is a path guard, not a name guard. A non-existent or `.git`-less path is
+ * not a member path (v1.4.0).
  */
 export function isFleetProjectPath(path: string, root: string = defaultRoot()): boolean {
   const base = resolve(root);
@@ -251,7 +423,8 @@ export function isFleetProjectPath(path: string, root: string = defaultRoot()): 
   if (rel.length === 0 || rel.startsWith("..") || isAbsolute(rel)) return false;
   const parts = rel.split(/[\\/]/);
   if (parts.length !== 2 || parts[0] !== "Projects") return false;
-  return isFleetMember(parts[1], excludedFleetIds(root));
+  if (!isFleetMember(parts[1], excludedFleetIds(root))) return false;
+  return isGitCheckoutDir(target);
 }
 
 /**

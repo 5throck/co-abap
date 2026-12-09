@@ -24,12 +24,38 @@
  *   bun scripts/lifecycle-sync-audit.ts --json
  *   bun scripts/lifecycle-sync-audit.ts --fix
  *
+ * v1.26.0 (2026-12-07, design docs/designs/2026-12-07-orca-multi-tool-tier-routing-design.md
+ *          §17.3 / §20 row 20): Check X's INTENTIONAL_CROSS_REFS gains
+ *          `orca-dispatch:upgrade-project` — the L1-delivered orca-dispatch.ts
+ *          carries the design-mandated exit-2 refusal string naming the
+ *          workspace-root `upgrade-project.ts` remedy for a checkout without an
+ *          `orca_routes` block. String mention only (the hint never executes the
+ *          L0-only upgrade engine; a project receives the routes when the fleet
+ *          checkout runs that upgrade). Detection semantics unchanged.
+ *
+ * v1.25.0 (2026-12-06, design docs/designs/2026-12-06-country-asset-drift-gate-design.md):
+ *          Check X's INTENTIONAL_CROSS_REFS gains `audit:audit-country-assets` — the
+ *          new country-scoped asset / profile drift gate lives in audit.ts behind an
+ *          existsSync guard on BOTH the L0-only auditor and the fleet root `Projects/`,
+ *          so a delivered copy in an L1 template or L3 project never executes it (the
+ *          script does not exist there and there is no fleet to scan). Same
+ *          existsSync-guarded cross-ref class as audit:check-upgrade-coverage.
+ *          Detection semantics unchanged.
+ *
  * v1.22.0 (2026-11-16, T-20261114-009 item 4 — spec
  *          docs/designs/2026-11-16-governance-batch-design.md): Check I consumes the
  *          governance-hook presence arm (lib/hook-dedupe.ts v1.3.0) — missing and
  *          matcher-mismatch findings report at ERROR level.
  *
- * @version 1.24.2
+ * @version 1.27.0
+ * v1.27.0 (2026-12-07, T-20261005-022 — spec
+ *          docs/designs/2026-12-07-stable-operational-readiness-design.md): Check X
+ *          INTENTIONAL_CROSS_REFS gains the three L0-only references the L1-delivered
+ *          validate-variant-readiness.ts carries by contract — upgrade-project,
+ *          validate-variant-claims, fleet-script-parity. The readiness profile is a
+ *          workspace-root operation; every command-backed row is existsSync-guarded
+ *          (hasWorkspaceScript) and SKIPs in an L1/project context, so the delivered
+ *          copy never executes an absent L0 script.
  * v1.24.2 (2026-12-05, CodeQL js/incomplete-sanitization): the registry-row version
  *          regex now escapes all regex metacharacters in registryVersion, not just dots.
  * v1.24.1 (2026-12-02, U-20261201-002 — spec
@@ -1586,6 +1612,9 @@ const INTENTIONAL_CROSS_REFS = new Set([
   "pre-commit:validate-templates", // pre-commit.ts: guarded by existsSync — skipped when L0 script absent
   "pre-commit:fix-script-versions", // pre-commit.ts: guarded by existsSync — string in error hint only
   "verify-skills:upgrade-project", // verify-skills.ts: warning string mention only
+  "validate-variant-readiness:upgrade-project", // L0-workflow coordination; existsSync-guarded SKIP in L1/project contexts (T-20261005-022)
+  "validate-variant-readiness:validate-variant-claims", // L0-workflow coordination; existsSync-guarded SKIP in L1/project contexts (T-20261005-022)
+  "validate-variant-readiness:fleet-script-parity", // L0-workflow coordination; the row runs the FLEET checkout's own script, absent in projects (T-20261005-022)
   "upgrade-project:helpers/write-scripts-snapshot", // upgrade-project.ts: post-upgrade snapshot regeneration spawns the L0-only helper behind an existsSync guard (T-20261011-014 landing)
   "audit:spec-register", // audit.ts: string mention in warning message only (--spec-check mode)
   "audit:upgrade-project",
@@ -1606,6 +1635,8 @@ const INTENTIONAL_CROSS_REFS = new Set([
   "audit:sync-template-deps", // audit.ts: string mention in FAIL fix hint only; checkTemplateDependencyMirror skips entirely when templates/common/package.json is absent (L1/L3)
   "upgrade-project:validate-variant-readiness", // upgrade-project.ts: Variant Readiness Gate is existsSync-guarded — the gate runs only at a workspace root where the L0 validator exists (surfaced when the L1 copy caught up to v1.18.0)
   "audit:check-upgrade-coverage", // audit.ts: upgrade coverage gate (ADR-0073) is existsSync-guarded — the checker is L0-only and the gate self-skips when scripts/check-upgrade-coverage.ts is absent (L1/L3 projects)
+  "audit:audit-country-assets", // audit.ts: country-scoped asset / profile drift gate (v2.77.0, design 2026-12-06-country-asset-drift-gate-design.md) is existsSync-guarded on BOTH the L0-only auditor and the fleet root Projects/ — only a workspace checkout runs it; L1/L3 copies have neither and self-skip
+  "orca-dispatch:upgrade-project", // orca-dispatch.ts: exit-2 refusal string only (design 2026-12-07-orca-multi-tool-tier-routing §17.3) — guidance TEXT naming the workspace-root upgrade path an operator runs from the fleet checkout; the hint never executes the L0-only script, and a delivered project receives orca_routes through that upgrade run
 ]);
 
 function runCheckX(): SyncIssue[] {

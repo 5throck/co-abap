@@ -1,5 +1,122 @@
-// @version 1.61.2
-// v1.61.2 (2026-12-05, project-preserving upgrade dispositions): auto-E5
+// @version 1.66.1
+// v1.66.1 (2026-12-09, U-20261209-001 follow-up on the same PR): the
+//          landed-history guard keys on the MERGE BASE with origin/main, not on
+//          HEAD — a block on the base branch is the history a PR diff shows as
+//          pre-existing (spared), while a block committed only on the current
+//          branch is this PR's own artifact and is still replaced, so a
+//          re-synced PR never carries two own-branch blocks or a removal.
+// v1.66.0 (2026-12-09, U-20261209-001 — upstream co-security, design
+//          docs/designs/2026-12-09-memory-fused-block-fixpoint-design.md): step 2
+//          and the `--fix-structure` repair now agree on ONE canonical block
+//          boundary — marker (if any) + `## Session Summary` + body. Three
+//          additive writer fixes close the fix/re-fuse loop reported from
+//          co-security (fused at line N -> --fix-structure inserts `---` ->
+//          next dev-sync fuses the same line again):
+//            (1) the append path derives its separator from the bytes on disk
+//                instead of `existsSync`: an existing EMPTY day log no longer
+//                gets a leading `---` and a log already ending on a dangling
+//                separator no longer gets a second one (both were Arm B
+//                `malformed-result` findings the repair cannot clear);
+//            (2) the replace path emits its own separator when the segment it
+//                rewrites has NO boundary before it (the orphan-marker shape the
+//                pre-1.1.0 repair left behind), so a replacement can never fuse
+//                with the block above it — the re-fusion leg of the loop;
+//            (3) a same-branch segment whose block is already on the merge base
+//                (origin/main) is LANDED history and is spared verbatim (the run
+//                appends its own block instead), so the O-4 same-day dedupe can
+//                no longer delete the record of an earlier landed sync (live:
+//                co-security 88c2b30 dropped the ARTEX-audit block, which step
+//                3.88 Arm A then reported as owed). A block committed only on
+//                THIS branch is still replaced, so a re-synced PR stays purely
+//                additive. A collapsed tail segment also no longer
+//                leaves a dangling separator behind.
+//          Every existing gate is preserved and untouched: fused-heading
+//          detection, Arm A/Arm B, the owed-set sparing, the owner-acknowledge
+//          baseline and the locked-restore pointer. Pinned by
+//          tests/unit/dev-sync-memory-fused-fixpoint.test.ts.
+// v1.65.1 (2026-12-08, U-20261208-001 follow-up): the landed-block guard builds
+//          its git object spec with POSIX separators — a Windows `path.join`
+//          separator made `git show HEAD:memory\\2026-...md` miss, so a landed
+//          markerless block read as unlanded and was adopted (Windows CI B-T7b).
+// v1.65.0 (2026-12-08, U-20261208-001 — upstream co-security #240/#247/#248/#249):
+//          the rich-block skip path now EMITS THE MARKER. Step 2's legacy
+//          exact-subject skip matched a hand-written ("rich") session block that
+//          carried the same derived subject but no
+//          `<!-- dev-sync:session branch=... -->` marker, suppressed this run's
+//          marked append, and the PR landed the pipeline's own block without the
+//          marker. merge-gate refused its own artifact ('marker_mismatch'), so
+//          every sync on an affected project had to bypass the gate. The path now
+//          adopts the block — the marker line is inserted above its
+//          '## Session Summary' heading, exactly as the append path emits it —
+//          and skips the duplicate append. A block that already exists on the
+//          merge base (origin/main, falling back to HEAD) is LANDED history and
+//          is left byte-identical (claiming it would rewrite landed bytes, the
+//          shape the gate holds); that run keeps the append. Pinned by B-T7 in
+//          tests/unit/dev-sync-rerun-hygiene.test.ts.
+// v1.64.1 (2026-12-07, T-20261207-017 — same spec, follow-up found while
+//          landing): the step-2 replace path gains the FUSED-ADJACENCY GUARD.
+//          A segment is scanned from this branch's marker to the next '\n---\n'
+//          or EOF, so a day log where another branch's marker follows this
+//          branch's block with NO separator between them reads as ONE segment —
+//          and the replace deleted the foreign block. Observed live on PR #2470:
+//          merging main into the branch concatenated the two EOF appends, and
+//          the next '/sync --conclude-merge' run replaced our segment with the
+//          fresh block, dropping pr/20261207-t014-ticket-close's landed block
+//          (step 3.88 then reported two dropped-block findings — the gate
+//          working as designed). Such a segment is not provably this branch's:
+//          it is now left verbatim with a WARN naming the fused shape and the
+//          'verify-memory.ts --fix-structure' repair, the run falls through to
+//          the append path, and the summary line gains a 'left N fused' field
+//          (the all-fused case reports the count before the append line). The
+//          healthy-path replace, the owed-set sparing and the marker-keyed
+//          boundary are untouched. Pinned by BA-T6 in
+//          tests/unit/dev-sync-branch-aware-memory-arms.test.ts.
+// v1.64.0 (2026-12-07, T-20261207-017 — spec
+//          docs/designs/2026-12-07-devsync-branch-aware-memory-arms-design.md):
+//          both memory arms that EDIT an existing session block now address it by
+//          its branch marker instead of by its text. Measured on PR #2463: step
+//          6.9's summary-header rewrite matched the FIRST '## Session Summary'
+//          line equal to the step-1 message and rewrote
+//          pr/20261207-exec-closure-merge-gate's LANDED block (11 -> 12 files)
+//          instead of the current branch's; step 2's legacy same-subject skip then
+//          matched that same foreign text and suppressed the current branch's own
+//          block, so the run settled with the wrong block updated and its own
+//          missing (the operator restored the foreign block by hand). That is the
+//          exact diff shape merge-gate.ts v1.3.0 keeps HELD for a human merge
+//          (21 foreign-marker removals over 200 merges, 0 self-marker removals).
+//          Fix: in-file helper findSessionSummaryHits() resolves every hit's owner
+//          branch from the marker line immediately preceding the heading (strict
+//          adjacency; null = markerless/legacy). (a) step 6.9 rewrites ONLY a hit
+//          whose branch equals this run's ref; a foreign/markerless match is left
+//          byte-identical with a WARN naming its owner; an unresolved ref
+//          rewrites nothing. The MEMORY.md index refresh and restage are
+//          unchanged (not block edits). (b) step 2's legacy exact-subject skip
+//          applies only to a hit proven to be this branch's — another branch's
+//          same-subject block no longer suppresses our append; the ambiguous case
+//          appends with a DIM line. Markerless same-subject blocks therefore no
+//          longer suppress (a duplicate block is recoverable and structurally
+//          valid; a suppressed block is a lost run record) — the only behaviour
+//          change on the markerless path. No new skip env exists; the replace path
+//          and the owed-block sparing are untouched. Pinned by
+//          tests/unit/dev-sync-branch-aware-memory-arms.test.ts BA-T1..T5 and the
+//          updated B-T7 in tests/unit/dev-sync-rerun-hygiene.test.ts.
+// v1.63.0 (2026-12-07, T-20261207-001 — spec docs/designs/2026-12-07-citation-resolution-design.md,
+//          step-3.87 comment below): step 3.87 resolves a cited id against commit history
+//          (helpers/ticket-drift.ts v1.3.0) after a live-store/archive miss, closing the
+//          3.87/3.88 citation deadlock. Comment/step-documentation change only in this file;
+//          exit semantics unchanged (dev-sync exits 1 only on the "fatal" verdict).
+//          v1.62.0 (2026-12-06, spec docs/designs/2026-12-06-ticket-identity-reconcile-design.md
+//          §3.7): new step 3.89b — ticket identity reconcile, inserted after 3.89
+//          (skill-graph pre-convergence) and before 3.9 (spec-check). Runs
+//          `ticket.ts reconcile --check`: read-only and lock-free, per the 3.x
+//          band's stated contract (gates never write the store), so it may report a
+//          snapshot a concurrent create has already changed — the next sync re-runs
+//          it. Guarded on scripts/ticket.ts existing (ticket machinery is L0-only;
+//          a delivered project copy skips cleanly). The gate's own exit code follows
+//          TICKET_RECONCILE_MODE — report (default, unset/empty) always exits 0;
+//          enforce exits 1 on a blocking class; any other value fails loudly. The
+//          step fails on a nonzero child exit, so a mode typo is loud rather than a
+//          silent skip. v1.61.2 (2026-12-05, project-preserving upgrade dispositions): auto-E5
 //          reads the v1/v2/v3 delivery manifest contract and refuses unsupported
 //          newer manifest schemas rather than attributing unknown state.
 // v1.61.1 (2026-12-04, IC-01 fix on the v1.61.0 delivery): the step-3.865
@@ -1208,6 +1325,66 @@ try {
   console.error(`[dev-sync] Link validation check warning: ${err}`);
 }
 
+// ── Session-block branch-marker helpers (T-20261207-017, spec
+// docs/designs/2026-12-07-devsync-branch-aware-memory-arms-design.md D1) ──────
+// The two memory arms that EDIT an existing block — step 2's legacy
+// same-subject skip and step 6.9's summary-header rewrite — used to address a
+// block by its text alone. Two branches can land the same derived subject
+// ("chore: workspace sync (N files)") on one day, and text-only addressing then
+// resolves to the FIRST block in file order: measured on PR #2463, step 6.9
+// rewrote pr/20261207-exec-closure-merge-gate's landed block (11 -> 12 files)
+// and step 2's skip then suppressed the current branch's own block. A block's
+// identity is its marker line, so both arms resolve the owner branch first and
+// act only on a block whose marker equals this run's ref. A markerless (legacy)
+// block, or an unresolved ref, is INDETERMINATE — both arms skip the edit.
+const SESSION_MARKER_RE = /^<!-- dev-sync:session branch=(.+?) -->$/;
+
+interface SessionSummaryHit {
+  /** 0-based index of the block's '## Session Summary' line in content.split("\n"). */
+  lineIndex: number;
+  /** Owner branch from the marker line immediately before the heading, or null (unmarked). */
+  branch: string | null;
+}
+
+/**
+ * Every block whose summary line is exactly `subject`, with its owner branch.
+ * Strict marker adjacency: only the line immediately preceding the heading is
+ * consulted (the shape the step-2 writer emits), so a marker elsewhere in the
+ * file cannot claim a block. A multi-line subject matches nothing — no hits
+ * means no edit, the fail-closed direction.
+ */
+function findSessionSummaryHits(content: string, subject: string): SessionSummaryHit[] {
+  const target = subject.trim();
+  const lines = content.split("\n");
+  const hits: SessionSummaryHit[] = [];
+  for (let i = 0; i < lines.length - 1; i++) {
+    if ((lines[i] ?? "").replace(/\r$/, "").trim() !== "## Session Summary") continue;
+    if ((lines[i + 1] ?? "").replace(/\r$/, "").trim() !== target) continue;
+    const prev = (lines[i - 1] ?? "").replace(/\r$/, "").trim();
+    const marker = SESSION_MARKER_RE.exec(prev);
+    hits.push({ lineIndex: i, branch: marker ? (marker[1] ?? null) : null });
+  }
+  return hits;
+}
+
+/** Owner list for a skip log line — names every branch that could have owned the match. */
+function describeSessionHitOwners(hits: SessionSummaryHit[]): string {
+  return hits.map((h) => (h.branch === null ? "<no branch marker>" : `branch '${h.branch}'`)).join(", ");
+}
+
+/** One block's text from its `## Session Summary` heading to the next `---`
+ *  separator (exclusive) or EOF — the identity used to decide whether a
+ *  markerless block already exists on the merge base. */
+function sessionBlockSlice(content: string, headingLineIndex: number): string {
+  const lines = content.split("\n");
+  const out: string[] = [];
+  for (let i = headingLineIndex; i < lines.length; i++) {
+    if (i > headingLineIndex && (lines[i] ?? "").replace(/\r$/, "").trim() === "---") break;
+    out.push(lines[i] ?? "");
+  }
+  return out.join("\n").trim();
+}
+
 // Use local calendar date, not toISOString() (which is UTC) — on hosts west of
 // UTC, a run in the evening local time would otherwise land on the *next* UTC
 // day, and a run just after local midnight could still resolve to the
@@ -1258,7 +1435,110 @@ if (gitStatus) {
 let separator = "";
 const memoryFile = path.join("memory", `${date}.md`);
 if (fs.existsSync(memoryFile)) {
-  separator = "\n---\n\n";
+  // U-20261209-001 (design docs/designs/2026-12-09-memory-fused-block-fixpoint-design.md):
+  // the append below must emit EXACTLY ONE `---` boundary before this run's
+  // block. The former `existsSync` test alone was wrong in two reachable
+  // states: an existing but EMPTY day log got a LEADING separator (blocks ===
+  // separators + 1 is violated — Arm B `malformed-result`), and a log already
+  // ending on a dangling separator got a second one (empty segment, same
+  // finding). Neither is repaired by `--fix-structure` (no fused heading), so
+  // both wedged /sync. Derive the separator from the bytes on disk instead.
+  const existingAtAppend = fs.readFileSync(memoryFile, "utf-8");
+  if (existingAtAppend.trim() !== "") {
+    // An existing trailing separator already delimits the new block; anything
+    // else needs one appended before it.
+    separator = endsWithBlockSeparator(existingAtAppend) ? "\n" : "\n---\n\n";
+  }
+}
+
+/** True when the last non-blank line of `content` is a `---` block separator
+ * (the boundary an append must not duplicate). */
+function endsWithBlockSeparator(content: string): boolean {
+  const lines = content.split("\n");
+  for (let i = lines.length - 1; i >= 0; i--) {
+    const line = (lines[i] ?? "").replace(/\r$/, "");
+    if (line.trim() === "") continue;
+    return line.trim() === "---";
+  }
+  return false;
+}
+
+/**
+ * The day log's content on the merge base (`origin/main`) or, when no base
+ * resolves, at HEAD. Empty when neither carries the file. Used by step 2's
+ * rich-block adoption (U-20261208-001): a markerless block that already exists
+ * on the base is LANDED history and must stay byte-identical; only a block that
+ * exists solely in this working tree/branch is this session's own draft.
+ */
+async function landedMemoryContent(file: string): Promise<string> {
+  const refs: string[] = [];
+  try {
+    const base = await $`git merge-base HEAD origin/main`.quiet().nothrow();
+    const baseRef = base.exitCode === 0 ? base.stdout.toString().trim() : "";
+    if (baseRef) refs.push(baseRef);
+  } catch {
+    // Offline / no remote: fall back to HEAD below.
+  }
+  refs.push("HEAD");
+  // git pathspecs are always POSIX — a Windows `path.join` separator would make
+  // `git show HEAD:memory\2026-...md` miss and read as "not landed" (B-T7b).
+  const gitPath = file.replace(/\\/g, "/");
+  for (const ref of refs) {
+    try {
+      const spec = `${ref}:${gitPath}`;
+      const shown = await $`git show ${spec}`.quiet().nothrow();
+      if (shown.exitCode === 0) return shown.stdout.toString();
+    } catch {
+      // Unreadable ref: try the next one.
+    }
+  }
+  return "";
+}
+
+/**
+ * The day log on the MERGE BASE with `origin/main` — the history any PR diff
+ * shows as pre-existing. Used by step 2's replace path (U-20261209-001): a
+ * same-branch block that is already on the base branch must never be rewritten
+ * in place, because the rewrite permanently deletes the record of an earlier
+ * landed sync AND the merge-base diff would carry that deletion (merge-gate
+ * holds a same-branch block replacement for exactly this reason). Live:
+ * co-security commit 88c2b30 replaced the landed `branch=main` block for
+ * `docs(reports): commit the ARTEX sidecar configuration audit`, which step
+ * 3.88 Arm A then reported as a dropped block.
+ *
+ * Deliberately NOT resolved through HEAD: a block committed only on THIS branch
+ * (the same PR re-synced after a gate fix, or a `--conclude-merge` run) is this
+ * PR's own artifact, and replacing it keeps the diff purely additive — the O-4
+ * one-block-per-branch-per-day dedupe still applies to it. Empty when no merge
+ * base resolves (offline / no remote): the replace proceeds exactly as before.
+ */
+async function mergeBaseMemoryContent(file: string): Promise<string> {
+  try {
+    const base = await $`git merge-base HEAD origin/main`.quiet().nothrow();
+    const baseRef = base.exitCode === 0 ? base.stdout.toString().trim() : "";
+    if (!baseRef) return "";
+    const gitPath = file.replace(/\\/g, "/");
+    const shown = await $`git show ${baseRef}:${gitPath}`.quiet().nothrow();
+    return shown.exitCode === 0 ? shown.stdout.toString() : "";
+  } catch {
+    return "";
+  }
+}
+
+/** True when a `---` block boundary already precedes `offset` in `content`
+ * (the last non-blank line before it is a separator, or the match starts the
+ * file). An orphaned marker — a marker left directly above a separator by the
+ * pre-1.1.0 `--fix-structure` boundary — has NO boundary before it, so the
+ * replacement block must open with its own separator or it fuses with the
+ * preceding block (U-20261209-001 re-fusion). */
+function hasBlockBoundaryBefore(content: string, offset: number): boolean {
+  const before = content.slice(0, offset).split("\n");
+  for (let i = before.length - 1; i >= 0; i--) {
+    const line = (before[i] ?? "").replace(/\r$/, "").trim();
+    if (line === "") continue;
+    return line === "---";
+  }
+  return true; // the match starts the file — nothing to separate from
 }
 
 // Session-evidence skeleton (skill review loop) — shared by the append and the B2
@@ -1305,8 +1585,10 @@ const sessionMarkerLine = sessionBranch ? `<!-- dev-sync:session branch=${sessio
 // commit subject, which misses whenever the derived subject differs between attempts —
 // the normal case, since step 6.9 re-derives from the final staged set). A different
 // branch's block is untouched. No marker (legacy blocks, other tools) → the legacy
-// exact-subject skip + plain append, unchanged.
+// exact-subject skip, now marker-scoped (T-20261207-017): only a hit proven to be this
+// branch's may suppress the append; anything else appends with a DIM line.
 let alreadyLogged = false;
+let adoptedRichBlock = false;
 let existingMemory = "";
 let hasMarkerForBranch = false;
 if (fs.existsSync(memoryFile)) {
@@ -1315,9 +1597,55 @@ if (fs.existsSync(memoryFile)) {
     hasMarkerForBranch = true;
   } else {
     // Legacy exact-subject skip (prevents duplicates when /sync is re-run on the
-    // same day with an identical derived subject).
-    const duplicatePattern = new RegExp(`^## Session Summary\\s*\\n${msg.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`, "m");
-    alreadyLogged = duplicatePattern.test(existingMemory);
+    // same day with an identical derived subject). T-20261207-017 D3: the skip
+    // applies ONLY to a block whose marker proves it is this branch's — another
+    // branch's same-subject block must never stand in for our own (the PR #2463
+    // shape: the skip suppressed this branch's block while step 6.9 rewrote the
+    // foreign one). Unreachable in practice today (a same-branch marker implies
+    // hasMarkerForBranch above); kept as the intent guard.
+    const hits = findSessionSummaryHits(existingMemory, msg);
+    alreadyLogged = sessionBranch !== "" && hits.some((h) => h.branch === sessionBranch);
+    if (!alreadyLogged && hits.length > 0) {
+      const unmarked = hits.filter((h) => h.branch === null);
+      // U-20261208-001 (upstream co-security #240/#247/#248): the legacy
+      // exact-subject skip matched a hand-written ("rich") markerless block,
+      // suppressed this run's marked append, and the PR landed a session block
+      // without `<!-- dev-sync:session branch=... -->`. merge-gate then refused
+      // the pipeline's own artifact (marker_mismatch), forcing every sync on the
+      // project to bypass the gate. Adopt the block instead of skipping it: the
+      // marker is emitted above its heading exactly as on the append path, so
+      // the pipeline always satisfies its own contract. A block that already
+      // exists on the merge base is LANDED history — it is left byte-identical
+      // (claiming it would rewrite landed content, the shape the gate holds) and
+      // this run appends its own marked block.
+      let adopted: SessionSummaryHit | undefined;
+      if (sessionBranch !== "" && unmarked.length > 0) {
+        const landed = await landedMemoryContent(memoryFile);
+        const candidates = unmarked.filter((h) => !landed.includes(sessionBlockSlice(existingMemory, h.lineIndex)));
+        adopted = candidates[0];
+        if (adopted !== undefined) {
+          const lines = existingMemory.split("\n");
+          lines.splice(adopted.lineIndex, 0, sessionMarkerLine);
+          fs.writeFileSync(memoryFile, lines.join("\n"), "utf8");
+          existingMemory = fs.readFileSync(memoryFile, "utf-8");
+          alreadyLogged = true;
+          adoptedRichBlock = true;
+          console.log(
+            `${CYAN}ℹ️  session summary: adopted this session's markerless block for branch '${sessionBranch}' — marker line inserted above its '## Session Summary' heading (U-20261208-001: the pipeline's own block carries its marker on every path)${RESET}`,
+          );
+          if (candidates.length > 1) {
+            console.log(
+              `${YELLOW}⚠️  session summary: ${candidates.length - 1} further markerless same-subject block(s) left untouched — review the day log${RESET}`,
+            );
+          }
+        }
+      }
+      if (adopted === undefined) {
+        console.log(
+          `${DIM}   session summary: legacy same-subject skip NOT applied — the block carrying this subject belongs to ${describeSessionHitOwners(hits)} (this run is on branch '${sessionBranch || "<unresolved>"}'); appending this branch's own block instead${RESET}`,
+        );
+      }
+    }
   }
 }
 
@@ -1357,7 +1685,38 @@ if (hasMarkerForBranch) {
     );
   };
   const segments = existingMemory.match(new RegExp(segmentSource, "g")) ?? [];
-  const replaceTarget = segments.find((s) => !isOwedSegment(s));
+  // T-20261207-017 D4 — FUSED-ADJACENCY GUARD. The segment ends at the next
+  // '\n---\n' or EOF, so a day log where another branch's marker follows this
+  // branch's block with NO separator between them (the shape a merge that
+  // concatenates two EOF appends produces — observed live on PR #2470, where
+  // the replace below swallowed pr/20261207-t014-ticket-close's block) yields a
+  // segment carrying TWO markers. Such a segment is not provably this branch's:
+  // it is left verbatim (never replaced, never collapsed) and reported, and the
+  // run falls through to the append path. The structural defect itself is the
+  // gate's to report and `verify-memory.ts --fix-structure`'s to repair.
+  const isFusedSegment = (segment: string): boolean =>
+    (segment.match(/<!-- dev-sync:session branch=/g) ?? []).length > 1;
+  const fusedWarning = (count: number): string =>
+    `${YELLOW}   session summary: WARN — ${count} block segment(s) for branch '${sessionBranch}' fuse another branch's marker (no '---' separator between them); left verbatim rather than replace a segment that is not provably this branch's. Run: bun scripts/verify-memory.ts --fix-structure${RESET}`;
+  // U-20261209-001 — LANDED-HISTORY GUARD. A same-branch segment whose block is
+  // already on the MERGE BASE (origin/main) is history every PR diff shows as
+  // pre-existing: rewriting it in place deletes the record of an earlier landed
+  // sync AND turns the diff into a removal, which merge-gate holds for a human.
+  // Live: co-security 88c2b30 replaced the landed `branch=main` block for
+  // `docs(reports): commit the ARTEX sidecar configuration audit`; step 3.88
+  // Arm A flagged the loss and the operator had to restore it out of band.
+  // Spared verbatim; when every same-branch segment is landed the run appends
+  // its own block instead. A block committed only on THIS branch is this PR's
+  // own artifact and is still replaced (the diff stays additive).
+  const baseAtMergeBase = await mergeBaseMemoryContent(memoryFile);
+  const isLandedSegment = (segment: string): boolean => {
+    const parsed = parseBlocks(segment);
+    if (parsed.length !== 1) return false;
+    const seg = parsed[0]!;
+    return seg.text !== "" && baseAtMergeBase.includes(seg.text);
+  };
+  const replaceTarget = segments.find((s) => !isOwedSegment(s) && !isFusedSegment(s) && !isLandedSegment(s));
+
   if (replaceTarget !== undefined) {
     // Session-evidence section (`## Skills Used`, skill review loop): the section
     // belongs to the branch/day session, not to a single run — when replacing this
@@ -1386,19 +1745,25 @@ ${fileLines}
 ## Open Issues
 - None
 ${skillsUsedSection}`;
-    // Replace every marker-plus-block segment for this branch: OWED segments
-    // return verbatim (spared — the gate still owes them), the FIRST non-owed
-    // segment gets the fresh block, any further non-owed strays collapse — one
-    // fresh block per branch per day (the O-4 dedupe is untouched for its
-    // actual target, stale drafts). The segment runs from the marker through
-    // the next `\n---\n` separator boundary or EOF; the separator itself stays
-    // in the file, so the replacement carries no leading separator.
+    // Replace every marker-plus-block segment for this branch: OWED and LANDED
+    // segments return verbatim (spared — the gate still owes the first, the
+    // second is committed history), the FIRST replaceable (draft) segment gets
+    // the fresh block, any further such strays collapse — one fresh block per
+    // branch per day for the drafts the O-4 dedupe actually targets. The
+    // segment runs from the marker through the next `\n---\n` separator
+    // boundary or EOF; a normally-placed separator stays in the file, so the
+    // replacement carries no leading separator. U-20261209-001: when the
+    // segment has NO boundary before it (an orphan marker left by the pre-1.1.0
+    // `--fix-structure` split), the fresh block opens with its own separator —
+    // a replacement must never fuse with the block above it.
     const markerBlockRe = new RegExp(segmentSource, "g");
     let replaced = 0;
     let collapsed = 0;
     let spared = 0;
+    let sparedLanded = 0;
+    let fusedLeft = 0;
     let freshGiven = false;
-    const rewritten = existingMemory.replace(markerBlockRe, (match) => {
+    let rewritten = existingMemory.replace(markerBlockRe, (match, offset: number) => {
       if (isOwedSegment(match)) {
         spared++;
         console.log(
@@ -1406,30 +1771,53 @@ ${skillsUsedSection}`;
         );
         return match;
       }
+      if (isLandedSegment(match)) {
+        sparedLanded++;
+        console.log(
+          `${DIM}   session summary: spared LANDED block for branch '${sessionBranch}' (already on origin/main — the run appends its own block instead of rewriting landed history)${RESET}`,
+        );
+        return match;
+      }
+      if (isFusedSegment(match)) {
+        fusedLeft++;
+        console.log(fusedWarning(1));
+        return match;
+      }
       if (!freshGiven) {
         freshGiven = true;
         replaced++;
-        return blockTemplate;
+        return `${hasBlockBoundaryBefore(existingMemory, offset) ? "" : "\n---\n\n"}${blockTemplate}`;
       }
       collapsed++;
       return "";
     });
+    if (collapsed > 0) {
+      // A collapsed TAIL segment takes the block but leaves the `---` that
+      // preceded it; a file ending on a bare separator violates Arm B's
+      // blocks === separators + 1 invariant (malformed-result) and
+      // `--fix-structure` cannot clear it. Drop the now-orphaned boundary.
+      rewritten = rewritten.replace(/\n---\n[ \t]*\n*$/, "\n");
+    }
     fs.writeFileSync(memoryFile, rewritten, "utf8");
     console.log(
-      `${DIM}   session summary: replaced the dev-sync block for branch '${sessionBranch}' (replaced ${replaced} / collapsed ${collapsed} stray(s) / spared ${spared} union-owed)${RESET}`,
+      `${DIM}   session summary: replaced the dev-sync block for branch '${sessionBranch}' (replaced ${replaced} / collapsed ${collapsed} stray(s) / spared ${spared} union-owed / spared ${sparedLanded} landed / left ${fusedLeft} fused)${RESET}`,
     );
     sessionBlockReplaced = true;
   } else {
-    // Every same-branch segment is gate-owed: no replacement target — fall
-    // through to the append path below (fresh block appended; the append
-    // path's `## Skills Used` rule applies). Nothing is destroyed.
+    // Every same-branch segment is gate-owed, fused or landed: no replacement
+    // target — fall through to the append path below (fresh block appended; the
+    // append path's `## Skills Used` rule applies). Nothing is destroyed.
+    const fusedCount = segments.filter((s) => isFusedSegment(s)).length;
+    if (fusedCount > 0) console.log(fusedWarning(fusedCount));
     console.log(
-      `${DIM}   session summary: every same-branch block for '${sessionBranch}' is union-gate-owed — appending a fresh block (nothing replaced)${RESET}`,
+      `${DIM}   session summary: every same-branch block for '${sessionBranch}' is union-gate-owed, landed or fused — appending a fresh block (nothing replaced)${RESET}`,
     );
   }
 }
 if (sessionBlockReplaced) {
   // The replace path above wrote the rewritten day log — nothing further.
+} else if (adoptedRichBlock) {
+  // The rich-block adoption above already wrote the marker — nothing further.
 } else if (alreadyLogged) {
   console.log(`${YELLOW}⚙ Session summary already logged for today — skipping append (idempotent).${RESET}`);
 } else {
@@ -1827,6 +2215,21 @@ if (fs.existsSync(path.join("memory"))) {
 //     foreign-occupied source store; spec §3.3). Root-anchored store
 //     resolution was rejected: root discovery inside a worktree resolves to
 //     that worktree's own empty tickets/.
+//     v1.63.0 (2026-12-07, T-20261207-001 — spec
+//     docs/designs/2026-12-07-citation-resolution-design.md): the resolution
+//     set gains COMMIT HISTORY (helpers/ticket-drift.ts v1.3.0). A cited id
+//     that misses both live stores and both archives is no longer immediately
+//     fatal: if a commit reachable from HEAD added tickets/**/<id>.yaml, the
+//     id is reported as a `historical` finding (adding commit + path) and the
+//     sync proceeds. This closes the 3.87/3.88 deadlock — a renamed ticket
+//     (T-20261206-004/-005 -> -006/-007) left a 3.88-required block's first
+//     line citing an id that resolved nowhere, so leaving it FATALed 3.87 and
+//     editing it re-armed 3.88's heading+firstLine matcher. Exit semantics are
+//     UNCHANGED: dev-sync exits 1 only on "fatal" (an id that never existed in
+//     any HEAD-reachable commit); "historical" is non-fatal and LOUD (one line
+//     per id naming the commit and path). The history walk is lazy (only after
+//     a live miss), memoized per process, pathspec-bounded and commit-capped,
+//     and writes nothing — the read-only/lock-free band contract holds.
 if (fs.existsSync(path.join("memory"))) {
   const drift = await driftCheck({
     memoryDir: path.join("memory"),
@@ -1997,6 +2400,33 @@ if (fs.existsSync(preGenGraphTs)) {
     } else {
       console.log("📋 Step 3.89: skill-graph pre-converged for the 3.9 audit");
     }
+  }
+}
+
+// 3.89b Ticket identity reconcile (2026-12-06, spec
+//      docs/designs/2026-12-06-ticket-identity-reconcile-design.md §3.7)
+//      Read-only and lock-free (`--check`): the 3.x band's contract is that gates
+//      never write the store, so this may report a snapshot a concurrent create has
+//      already changed — the next sync re-runs it. Guarded on scripts/ticket.ts
+//      existing: the ticket machinery is L0-only (AGENTS.md §3.7.5) and dev-sync is
+//      delivered to L1/L2, so a project copy skips cleanly. The child's exit code
+//      follows TICKET_RECONCILE_MODE (report default = always 0; enforce = 1 on a
+//      blocking class; anything else fails loudly), and a nonzero exit fails this
+//      step so a mode typo is loud rather than a silent skip.
+if (fs.existsSync(path.join("scripts", "ticket.ts"))) {
+  const reconcileMode = (process.env.TICKET_RECONCILE_MODE ?? "").trim() || "report";
+  const reconcileRes = await $`bun scripts/ticket.ts reconcile --check`.quiet().nothrow();
+  process.stdout.write(reconcileRes.stdout);
+  process.stderr.write(reconcileRes.stderr);
+  if (reconcileRes.exitCode !== 0) {
+    console.error(
+      `✗ Step 3.89b: ticket identity reconcile failed (TICKET_RECONCILE_MODE=${reconcileMode}) — a blocking ` +
+        `finding (duplicate / id-collision / unparseable / unmerged) needs resolution, or the mode value is not ` +
+        `report|enforce. Run 'bun scripts/ticket.ts reconcile' for the plan, apply it with --apply, then re-run /sync.`,
+    );
+    if (import.meta.main) process.exit(1);
+  } else {
+    console.log(`✓ Step 3.89b: ticket identity reconcile clean (mode=${reconcileMode})`);
   }
 }
 
@@ -3595,20 +4025,31 @@ try {
         process.exit(1);
       }
     }
-    // (a) Rewrite today's session-summary header — anchor + escape pattern
-    // identical to the idempotency check in the memory-append block above.
-    const escapedEarlyMsg = msg.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-    const summaryHeaderRe = new RegExp(`(^## Session Summary\\s*\\n)${escapedEarlyMsg}(?=\\n|$)`, "m");
+    // (a) Rewrite THIS branch's session-summary header (T-20261207-017 D2, spec
+    // docs/designs/2026-12-07-devsync-branch-aware-memory-arms-design.md): a
+    // block's identity is its marker, not its text. A text-only match can land
+    // on another branch's LANDED block (PR #2463: 11 -> 12 files rewritten in
+    // pr/20261207-exec-closure-merge-gate's block), so the rewrite is confined to
+    // a hit whose marker equals this run's branch ref. A foreign or markerless
+    // match is left byte-identical and logged; an unresolved ref rewrites
+    // nothing (fail closed).
     if (fs.existsSync(memoryFile)) {
       const memoryBefore = fs.readFileSync(memoryFile, "utf-8");
-      const memoryAfter = memoryBefore.replace(
-        summaryHeaderRe,
-        (_match: string, header: string) => `${header}${finalMsg}`,
-      );
-      if (memoryAfter !== memoryBefore) {
-        fs.writeFileSync(memoryFile, memoryAfter, "utf8");
+      const hits = findSessionSummaryHits(memoryBefore, msg);
+      const own = sessionBranch === "" ? undefined : hits.find((h) => h.branch === sessionBranch);
+      if (own !== undefined) {
+        // Line-index write — the block's heading/sections are untouched, and a
+        // CRLF checkout keeps its line ending.
+        const lines = memoryBefore.split("\n");
+        const current = lines[own.lineIndex + 1] ?? "";
+        lines[own.lineIndex + 1] = current.endsWith("\r") ? `${finalMsg}\r` : finalMsg;
+        fs.writeFileSync(memoryFile, lines.join("\n"), "utf8");
         console.log(
-          `${CYAN}ℹ️  step 6.9: commit message re-derived from the final staged set — memory session-summary header updated ("${msg}" → "${finalMsg}")${RESET}`,
+          `${CYAN}ℹ️  step 6.9: commit message re-derived from the final staged set — memory session-summary header updated for branch '${sessionBranch}' ("${msg}" → "${finalMsg}")${RESET}`,
+        );
+      } else if (hits.length > 0) {
+        console.log(
+          `${YELLOW}⚠️  step 6.9: memory session-summary header NOT updated — the block carrying this subject belongs to ${describeSessionHitOwners(hits)} and this run is on ${sessionBranch === "" ? "an unresolved branch ref" : `branch '${sessionBranch}'`}; the foreign block is left byte-identical${RESET}`,
         );
       }
     }

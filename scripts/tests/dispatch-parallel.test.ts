@@ -64,7 +64,7 @@ describe('prompt + models', () => {
   test('tier to model', () => {
     expect(resolveModel('codex', 'high')).toBe('gpt-6.2-sol');
     expect(resolveModel('claude', 'low')).toBe('haiku');
-    expect(resolveModel('gemini', 'medium')).toBe('gemini-4-hydrogen');
+    expect(resolveModel('gemini', 'medium')).toBe('gemini-4-neon');
     expect(() => resolveModel('codex', 'ultra')).toThrow(/Unknown tier/);
     expect(() => resolveModel('antigravity-cli', 'high')).toThrow(/pending verification/);
   });
