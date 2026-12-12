@@ -27,6 +27,6 @@
     "bun": "1.4.5"
   },
   "dependencies": {
-    "js-yaml": "^5.5.0"
+    "js-yaml": "^5.5.1"
   }
 }
