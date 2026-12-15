@@ -642,5 +642,5 @@ Key rules:
 <!-- COMMON-CONTEXT:END -->
 
 ---
-*co-abap.context.md version: 1.2 — Data Access Rules DA-1..DA-8 restored verbatim from git history (added 2026-10-10 at v1.1; dropped from the delivered copy by the 0.18.0 upgrade wave; restored 2026-11-12); migrated 2026-08-15*
+*co-abap.context.md version: 1.3*
 *Source project: co-abap*
