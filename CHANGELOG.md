@@ -1,4 +1,5 @@
 ## [Unreleased]
+- **[2026-12-17]**: fix(hooks): dedupe Claude/Gemini hook registrations and resolve every hook script command through `${CLAUDE_PROJECT_DIR:-.}` (T-20261215-002).
 - **[2026-12-16]**: chore(upgrade): template sync v0.34.0 (85 file(s) delivered; engine-scaffolded — edit or merge before commit; see templates/CHANGELOG.md v0.34.0)
 
 - **[2026-12-09]**: docs(adr): correct two ADR drift items found by the fleet ADR-execution audit (T-20261209-013, docs-only) — ADR-0005 item 7 now carries a dated amendment naming the real command source (`.claude/commands/*.md` rendered to `.gemini/commands/*.toml` by `scripts/render-commands.ts`; `config/commands` is not delivered) and ADR-0002 item 3's amendment records that its N/A-reporting vehicle `scripts/review-baseline.ts` was retired at the 0.18.0 wave (2026-10-13) with the obligation now carried by the delivered audit/CI baseline. `scripts/dispatch.ts` LOCAL-PATCH marker now cites its filed upstream request U-20261209-002.
