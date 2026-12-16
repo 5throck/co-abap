@@ -203,10 +203,9 @@ Manual equivalent: `bun scripts/dev-sync.ts "feat: description"`.
 |------|-------|
 | Binary | `vsp` (project root; gitignored — `/vsp` in `.gitignore`) |
 | Version | `2.60.0` (pinned — see Tech Stack above and `PINNED_VERSION` in `scripts/co-abap/install-vsp.ts`) |
-| Last replaced | 2026-10-11 (SHA256-verified install via `scripts/co-abap/install-vsp.ts`) |
+| Install | SHA256-verified via `scripts/co-abap/install-vsp.ts` |
 | Mode | `hyperfocused` (see `.mcp.json`) |
 
-> Historical: the deployment before 2026-10-11 was version 2.38.1 (commit a75fbfd9, built 2026-04-07) — superseded, retained for provenance only.
 > To upgrade: run `bun scripts/co-abap/install-vsp.ts` and update this table. Agents do not execute the `vsp` binary directly — all SAP access goes through the `abap` MCP server fronted by `scripts/sap-mcp-proxy.ts` (see SECURITY.md control tiers).
 
 ---

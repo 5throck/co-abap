@@ -4,6 +4,7 @@
 
 | Date | Summary |
 |------|---------|
+| [2026-12-16](2026-12-16.md) | docs(skills): workspace sync (189 files) |
 | [2026-12-15](2026-12-15.md) | docs(context): current-state-only variant context |
 | [2026-12-09](2026-12-09.md) | chore: upgrade template to 0.34.0 (fleet W2-2) |
 | [2026-12-08](2026-12-08.md) | chore(delivery): add scripts/lib/spec-record-gates.ts v1.0.0 with its SCRIPTS.md row (T-20261207-006 delivery follow-up) |

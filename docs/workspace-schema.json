@@ -614,7 +614,11 @@
           "name",
           "skills"
         ],
-        "notes": "skills entries carry {name, description}; keepInVariant lists template-shipped skill dirs preserved during promotion pruning"
+        "notes": "skills entries carry {name, description}; keepInVariant lists template-shipped skill dirs preserved during promotion pruning",
+        "optional_fields": [
+          "allowlist",
+          "external"
+        ]
       },
       "promotionChecklist": {
         "description": "Phase B promotion checklist persisted on the variant: ordered promotion steps with completion state, consumed by promote-variant and project-to-variant gating",
@@ -653,7 +657,11 @@
           "name",
           "skills"
         ],
-        "notes": "skills entries carry {name, description}; keepInVariant lists template-shipped skill dirs preserved during promotion pruning"
+        "notes": "skills entries carry {name, description}; keepInVariant lists template-shipped skill dirs preserved during promotion pruning",
+        "optional_fields": [
+          "allowlist",
+          "external"
+        ]
       },
       "promotionChecklist": {
         "description": "Phase B promotion checklist persisted on the variant: ordered promotion steps with completion state, consumed by promote-variant and project-to-variant gating",

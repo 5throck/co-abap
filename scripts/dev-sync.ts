@@ -1,4 +1,55 @@
-// @version 1.66.1
+// @version 1.67.1
+// v1.67.1 (2026-12-14, U-20261214-002): the memory session marker never carries
+//          `branch=HEAD`. On a detached checkout `rev-parse --abbrev-ref HEAD`
+//          prints the literal string "HEAD", which used to become the marker key
+//          — a junk block in the merged day log, and one shared pseudo-branch
+//          for every detached run's replace-vs-append decision. An unresolved or
+//          "HEAD" name now resolves to `detached-<short-sha>`; when the short
+//          sha cannot be read either, no marker is emitted and the legacy append
+//          path runs.
+// v1.67.0 (2026-12-14, T-20261214-002 — spec
+//          docs/designs/2026-12-14-skill-surface-preconvergence-design.md). Four
+//          same-class pre-convergence gaps, each verified in this file before the
+//          change: a skill version bump needed four hand-edited registries and
+//          stopped /sync on gates no step could reach.
+//          (1) NEW STEP 3.89c — skill-surface pre-convergence, between 3.89b and
+//          3.9: the registry convergence that sat at 4.63 (AFTER the blocking 3.9
+//          gate) now also runs before it, so the SKILLS.md version/reviewed drift
+//          the 3.9 skill audit blocks on is healed before the gate reads it.
+//          (2) 3.89c also runs the L1→L2 shadow heal (`sync-skills-to-l2.ts
+//          --apply`, unscoped = every co-* variant) — dev-sync previously never
+//          invoked that reconciler, so undeclared variant shadows drifted with no
+//          signal and no healer. Gated on this run's change set touching
+//          skills/** or templates/*/skills/** (a full apply is only worth its cost
+//          when a skill surface moved), explicit and documented; non-fatal WARN on
+//          failure; skipped when the script is absent (L0-only file).
+//          (3) STEP 4.6 passes `--all-variants` at a workspace root, so the variant
+//          template platform mirrors are refreshed in the same pass and no longer
+//          lag the root dirs (validate-templates VA-07 collectMirrorVersionMismatches
+//          read a surface /sync never wrote). A delivered project has no templates/
+//          tree and keeps the single-root invocation. The write count is reported.
+//          (4) 4.63's registry script gained the docs/templates/common-contract.json
+//          version generator (surface 5), so C-CM-03/03b no longer need a hand
+//          edit; it runs in 3.89c too.
+//          NEW STEP 4.62b — the same shadow heal re-runs after 4.62's cascade
+//          re-publish and before 4.63: a pre-3.9 heal can only see common as it
+//          stood before 4.5/4.62 rewrote it, so without the second pass a bump
+//          converged only on the NEXT run (the manual-between-runs dance this
+//          ticket removes). Both passes are idempotent; a converged second run is
+//          a documented no-op.
+// v1.66.4 (2026-12-14, spec docs/designs/2026-12-14-skill-review-single-writer-design.md):
+//          step 3.96c passes skill-session-review.ts an argv array; the script is
+//          report-only unless SKILL_REVIEW_AGGREGATE=1 adds --aggregate (and
+//          forwards SKILL_SESSION_REVIEW_DATE as --date), so the runner's
+//          close-out sync is the single writer for the previous day's
+//          memory/skill-review/<date>.md. The step stays non-fatal and its WARN
+//          now carries the script's guard line.
+// v1.66.3 (2026-12-12, design docs/designs/2026-12-12-memory-archive-weekly-maintenance-design.md):
+//          step 3.8 (memory archival) retired from /sync — archival is now the
+//          weekly maintenance action `bun scripts/archive-memory.ts` (report:
+//          `--dry-run`), so PR diffs no longer carry memory deletions. No other
+//          step or gate changes.
+// v1.66.2 (2026-12-12, U-20261212-001): detect merge state via Git worktree paths and fail closed when conflict inspection fails.
 // v1.66.1 (2026-12-09, U-20261209-001 follow-up on the same PR): the
 //          landed-history guard keys on the MERGE BASE with origin/main, not on
 //          HEAD — a block on the base branch is the history a PR diff shows as
@@ -897,7 +948,7 @@ import {
 import { gitCleanEnvForShell } from "./lib/git-env.ts";
 import { acquireSyncLock } from "./lib/dev-sync-lock.ts";
 import { runEnvironmentPrep } from "./lib/worktree-prep.ts";
-import { sharedPipelineFilesChanged, parseUnresolvedConflicts } from "./helpers/merge-state.ts";
+import { assessMergeConclusion, getMergeHeadState, sharedPipelineFilesChanged } from "./helpers/merge-state.ts";
 import { isDeliveredDiff, manifestHasUnresolvedErrors, parseDeliveryManifest } from "./lib/upgrade-policy.ts";
 import { detectVersionBumps, hasTestUnitScript } from "./helpers/version-bump.ts";
 import { changelogGateFindings } from "./helpers/changelog-duplicates.ts";
@@ -1571,11 +1622,27 @@ try {
   if (symbolicRes.exitCode === 0) {
     sessionBranch = symbolicRes.stdout.toString().trim();
   } else {
-    const { stdout } = await $`git rev-parse --abbrev-ref HEAD`.quiet().nothrow();
-    sessionBranch = stdout.toString().trim();
+    const abbrev = await $`git rev-parse --abbrev-ref HEAD`.quiet().nothrow();
+    sessionBranch = abbrev.exitCode === 0 ? abbrev.stdout.toString().trim() : "";
   }
 } catch (err) {
   console.error(`[dev-sync] Error: ${err}`);
+}
+// U-20261214-002: `rev-parse --abbrev-ref HEAD` prints the literal "HEAD" on a
+// detached checkout. A marker keyed `branch=HEAD` writes a junk block into the
+// day log and makes every detached run share one pseudo-branch key for the
+// replace-vs-append decision. Use a real ref-like stable key instead —
+// `detached-<short-sha>` — and fall back to no marker (legacy append path)
+// when even the short sha cannot be resolved.
+if (sessionBranch === "HEAD" || sessionBranch === "") {
+  try {
+    const shortSha = await $`git rev-parse --short HEAD`.quiet().nothrow();
+    const sha = shortSha.exitCode === 0 ? shortSha.stdout.toString().trim() : "";
+    sessionBranch = sha !== "" ? `detached-${sha}` : "";
+  } catch (err) {
+    console.error(`[dev-sync] Error: ${err}`);
+    sessionBranch = "";
+  }
 }
 const sessionMarkerLine = sessionBranch ? `<!-- dev-sync:session branch=${sessionBranch} -->` : "";
 
@@ -2002,15 +2069,6 @@ if (hasBun) {
   }
 }
 
-// 3.8 Archive old memory files
-const archiveMemoryTs = path.join("scripts", "archive-memory.ts");
-if (fs.existsSync(archiveMemoryTs)) {
-  const archiveRes = await $`bun ${archiveMemoryTs}`.nothrow();
-  if (archiveRes.exitCode !== 0) {
-    console.warn(`⚠️  Memory archival had issues (non-blocking, exit ${archiveRes.exitCode})`);
-  }
-}
-
 // 3.85 VERSION_MANIFEST pre-convergence (T-20260926-021)
 // audit.ts auto-activates the VERSION_MANIFEST reconciliation gate on EVERY
 // invocation — including Step 3.9's `--spec-check --lifecycle-only` call — and
@@ -2430,6 +2488,111 @@ if (fs.existsSync(path.join("scripts", "ticket.ts"))) {
   }
 }
 
+// 3.89c Skill-surface pre-convergence (T-20261214-002, spec
+//      docs/designs/2026-12-14-skill-surface-preconvergence-design.md)
+//
+//      The gates that read skill surfaces run BEFORE the steps that converged
+//      them: 3.9 (audit --spec-check --lifecycle-only) reads the SKILLS.md
+//      registry, and CI's validate-templates reads the L1→L2 shadows (CV-02)
+//      and the common-contract versions (C-CM-03/03b). Registry convergence was
+//      step 4.63 and L1→L2 healing had no step at all, so every skill version
+//      bump stopped /sync on a same-class failure that no step could reach and
+//      the operator converged the state by hand between runs.
+//
+//      Two convergence passes run here, in order, both non-fatal (the 3.85/3.89
+//      contract: a convergence failure is a WARN and the residual drift is still
+//      caught downstream — 4.63 keeps the fatal-in-L0 posture for registries):
+//        (a) L1→L2 shadow heal  `sync-skills-to-l2.ts --apply` (unscoped = every
+//            co-* variant). Gated on this run's touched-path set containing
+//            skills/** or templates/*/skills/** — a full apply is only worth its
+//            cost when a skill surface moved. Non-fatal; skipped when the script
+//            is absent (delivered projects — the file is L0-only).
+//        (b) registry + common-contract convergence
+//            `sync-skill-registries.ts` (apply). This is the pass that heals the
+//            SKILLS.md version/reviewed drift 3.9 reads and the
+//            docs/templates/common-contract.json versions C-CM-03/03b read.
+//      Step 4.63 stays the FINAL pass (it re-runs after 4.62's cascade
+//      re-publish, i.e. after templates/common carries this run's skills), and
+//      4.62b re-runs the shadow heal for the same reason — a pre-3.9 heal can
+//      only see the common copy as it stood BEFORE 4.5/4.62 rewrote it.
+
+/** True when this run's change set (staged + unstaged + untracked) touches skills/. */
+async function skillSurfaceTouched(): Promise<boolean> {
+  const SKILL_SURFACE_RE = /^(?:skills\/|templates\/[^/]+\/skills\/)/;
+  const probe = await $`git status --porcelain=v1 -z -uall`.quiet().nothrow();
+  // Fail open: the heal is idempotent and non-fatal, so an unreadable change set
+  // must not silently skip convergence (that would re-create the manual dance).
+  if (probe.exitCode !== 0) return true;
+  for (const entry of probe.stdout.toString().split("\0")) {
+    if (entry.length < 4) continue;
+    if (SKILL_SURFACE_RE.test(entry.slice(3))) return true;
+  }
+  return false;
+}
+
+/**
+ * Heals L1→L2 skill shadows (common → variant copies) with the shared safety
+ * model of sync-skills-to-l2.ts: L2-STALE rows are healed, declared forks are
+ * skipped, an undeclared L2-AHEAD and a same-version content change are refused.
+ * Non-fatal: any failure is a WARN naming the step, never a sync failure.
+ */
+async function convergeL2SkillShadows(stepLabel: string): Promise<void> {
+  if (!fs.existsSync("templates") || !fs.existsSync(path.join("scripts", "sync-skills-to-l2.ts"))) return;
+  if (!(await skillSurfaceTouched())) {
+    console.log(`📋 Step ${stepLabel}: no skill surface in this change set — L1→L2 shadow heal skipped`);
+    return;
+  }
+  const res = await $`bun scripts/sync-skills-to-l2.ts --apply`.nothrow();
+  // The script's stdout carries the per-row report + the summary; its refusals go to
+  // stderr. A declared fork is the retained-fork steady state (the allowlist is the
+  // declaration), so it must not WARN on every skills-touching sync; an undeclared
+  // L2-AHEAD or a same-version content change IS a human decision and does warn.
+  const out = res.stdout.toString();
+  const summary = out.match(/Healed\/synced (\d+) file\(s\), refused (\d+)/);
+  const declaredForkRefusals = (res.stderr.toString().match(/REFUSED .*: declared fork/g) ?? []).length;
+  const refusedTotal = summary ? Number(summary[2]) : declaredForkRefusals;
+  const needsHuman = refusedTotal > declaredForkRefusals;
+  if (needsHuman) {
+    console.warn(
+      `${YELLOW}⚠️  Step ${stepLabel}: ${refusedTotal - declaredForkRefusals} L1→L2 row(s) need a human ruling (undeclared L2-AHEAD or a same-version content change) — nothing was written for them; see 'bun scripts/sync-skills-to-l2.ts --check-drift'${RESET}`,
+    );
+  }
+  if (res.exitCode !== 0 && !needsHuman && declaredForkRefusals === 0) {
+    console.warn(`${YELLOW}⚠️  Step ${stepLabel}: L1→L2 shadow heal exited ${res.exitCode} — continuing sync${RESET}`);
+    return;
+  }
+  if (summary && summary[1] === "0") {
+    console.log(
+      `✓ Step ${stepLabel}: L1→L2 shadows already converged (0 healed${declaredForkRefusals > 0 ? `, ${declaredForkRefusals} declared fork row(s) refused as expected` : ""})`,
+    );
+  } else if (summary) {
+    console.log(
+      `✓ Step ${stepLabel}: healed ${summary[1]} L1→L2 shadow file(s)${declaredForkRefusals > 0 ? ` (${declaredForkRefusals} declared fork row(s) refused as expected)` : ""}`,
+    );
+  } else {
+    console.log(`✓ Step ${stepLabel}: L1→L2 shadow heal completed`);
+  }
+}
+
+await convergeL2SkillShadows("3.89c");
+
+if (fs.existsSync(path.join("scripts", "sync-skill-registries.ts"))) {
+  const preRegistryRes = await $`bun scripts/sync-skill-registries.ts`.quiet().nothrow();
+  if (preRegistryRes.exitCode !== 0) {
+    console.warn(
+      `${YELLOW}⚠️  Step 3.89c: skill registry pre-convergence failed (exit ${preRegistryRes.exitCode}) — Step 3.9 will re-check and Step 4.63 will retry${RESET}`,
+    );
+  } else {
+    const regOut = preRegistryRes.stdout.toString();
+    const changed = regOut.match(/(\d+) changed/);
+    console.log(
+      `✓ Step 3.89c: skill registries + common-contract versions pre-converged (${
+        changed ? `${changed[1]} surface(s) rewritten` : "already converged"
+      })`,
+    );
+  }
+}
+
 // 3.9 Spec registry check (BLOCKING since ADR-0055 Stage 2 — the relevance check
 // Fails when a code diff has no spec activity; stale/missing-spec stay WARN).
 // Output is captured (.quiet()) and echoed verbatim so it stays visible; the
@@ -2681,16 +2844,39 @@ if (fs.existsSync("docs/decisions") && fs.existsSync("scripts/validate-decisions
 // 3.96c Session-evidence skill review (non-fatal — SkillHone-inspired loop;
 //      design doc: docs/designs/2026-09-06-skill-session-review-design.md).
 //      Accumulates Observed Symptom + Evidence records from the day's
-//      `## Skills Used` section into memory/skill-review/ and runs structural
+//      `## Skills Used` section into memory/skill-review/ (v1.66.4: only under
+//      SKILL_REVIEW_AGGREGATE=1 on the default branch) and runs structural
 //      checks on session-modified skills. Diagnosis/candidate stay empty for
 //      human triage — evaluation is automatic, revision is human-approved.
 //      Also emits the full skill-dependency-analysis health report as a
 //      non-fatal warning pass (previously manual/quarterly only).
 if (fs.existsSync("scripts/skill-session-review.ts")) {
   console.log("📋 Step 3.96c: Session-evidence skill review...");
-  const reviewRes = await $`bun scripts/skill-session-review.ts`.nothrow();
+  // v1.66.4 (spec docs/designs/2026-12-14-skill-review-single-writer-design.md):
+  // report-only by default; the script writes ONLY under --aggregate, and only
+  // on the default branch. The runner's close-out sync sets
+  // SKILL_REVIEW_AGGREGATE=1 so this step is the single writer for the previous
+  // day's memory/skill-review/<date>.md. argv array form — never a shell string.
+  const reviewArgs = ["scripts/skill-session-review.ts"];
+  if (process.env.SKILL_REVIEW_AGGREGATE === "1") {
+    reviewArgs.push("--aggregate");
+    const reviewDate = process.env.SKILL_SESSION_REVIEW_DATE;
+    if (reviewDate) reviewArgs.push("--date", reviewDate);
+  }
+  const reviewRes = await $`bun ${reviewArgs}`.nothrow();
   if (reviewRes.exitCode !== 0) {
-    console.warn(`⚠️  Step 3.96c: skill-session-review.ts failed (non-blocking, exit ${reviewRes.exitCode})`);
+    // Non-fatal: a refused aggregate degrades to "no aggregate written tonight".
+    // Carry the script's actionable line (guard reason / date refusal) so the
+    // miss is visible in the run log.
+    const reviewDetail = reviewRes.stderr
+      .toString()
+      .split("\n")
+      .map((l) => l.trim())
+      .filter(Boolean)
+      .pop();
+    console.warn(
+      `⚠️  Step 3.96c: skill-session-review.ts exited ${reviewRes.exitCode} (non-blocking)${reviewDetail ? ` — ${reviewDetail}` : ""}`,
+    );
   }
   // Full health report pass — the analyzer is L0-only, so this sub-step only
   // runs where the script exists (workspace root / L0 dev machines).
@@ -2910,8 +3096,20 @@ if (isWorkspaceRoot && isL0Context) {
 
 // 4.6 Skill sync to platform directories — must run BEFORE audit gate so
 //     that templates/common/ platform skills are current.
+//     T-20261214-002: at a workspace root the VARIANT template mirrors are
+//     refreshed in the same pass (`--all-variants` = root + every templates/co-*
+//     + templates/common). Without it the root platform dirs advanced while the
+//     variant mirrors kept their previous content, so a skill version bump
+//     tripped validate-templates VA-07 (variant-mirror version sync) on a
+//     surface /sync never wrote. The first such run can add many mirrored files
+//     (the co-security 100-file class) — that is the debt being paid, and the
+//     count is reported below. A delivered project has no templates/ tree and
+//     keeps the single-root invocation unchanged.
 console.log("📋 Step 4.6: Syncing skills to platform directories...");
-const syncSkillsResult = await $`bun scripts/sync-skills.ts`.nothrow();
+const syncSkillsAllVariants = isWorkspaceRoot && fs.existsSync(path.join("templates"));
+const syncSkillsResult = syncSkillsAllVariants
+  ? await $`bun scripts/sync-skills.ts --all-variants`.nothrow()
+  : await $`bun scripts/sync-skills.ts`.nothrow();
 if (syncSkillsResult.exitCode !== 0) {
   const syncSkillsErr = syncSkillsResult.stderr ? String(syncSkillsResult.stderr).trim() : "";
   // A non-zero exit here can leave platform skill trees partially synced —
@@ -2927,6 +3125,13 @@ if (syncSkillsResult.exitCode !== 0) {
     console.warn(`${YELLOW}⚠️  Skill sync failed (exit ${syncSkillsResult.exitCode}) — continuing sync${RESET}`);
     if (syncSkillsErr) console.warn(syncSkillsErr);
   }
+} else {
+  const syncedCount = (syncSkillsResult.stdout.toString().match(/-> Synced /g) ?? []).length;
+  console.log(
+    `${GREEN}✓ Step 4.6: platform mirrors converged — ${syncedCount} mirror write(s)${
+      syncSkillsAllVariants ? " across the root and every variant template" : ""
+    }${RESET}`,
+  );
 }
 
 // 4.61 Agent-mirror parity gate — blocking from day one (design
@@ -3001,6 +3206,15 @@ if (isWorkspaceRoot) {
     }
   }
 }
+
+// 4.62b L1→L2 shadow re-heal — the final pass for the item 3.89c heal.
+//     Step 4.5/4.62 just rewrote templates/common from this run's root skills/,
+//     so a variant copy that was in-sync with the PREVIOUS common bytes is now
+//     L2-STALE. Healing before 4.63 makes "a bump converges in one /sync run"
+//     true: without this pass the variant shadow only heals on the NEXT run,
+//     which is exactly the manual-between-runs dance T-20261214-002 removed.
+//     Same safety model and same non-fatal posture as 3.89c.
+await convergeL2SkillShadows("4.62b");
 
 // 4.63 Skill registry sync — converge every skill registry table with the
 //     SKILL.md frontmatter it documents: root workspace rows, the root
@@ -3536,26 +3750,23 @@ if (currentBranch === "main" || currentBranch === "master") {
 // and lets the standard gate battery + `git commit -m` produce the two-parent
 // merge commit (git attaches MERGE_HEAD as the second parent automatically).
 // Without the flag the gate stays fail-closed exactly as before.
-if (fs.existsSync(".git/MERGE_HEAD")) {
-  if (!concludeMerge) {
-    console.error(`${RED}❌ A merge is already in progress (unresolved MERGE_HEAD).${RESET}`);
-    console.error(
-      `${YELLOW}   Resolve the conflicts, then re-run /sync --conclude-merge to finish it through the gates — or abort with 'git merge --abort' first.${RESET}`,
-    );
-    if (import.meta.main) {
-      process.exit(1);
-    }
-  }
-  const unresolvedRes = await $`git diff --name-only --diff-filter=U`.quiet().nothrow();
-  const unresolved = parseUnresolvedConflicts(unresolvedRes.stdout.toString());
-  if (unresolved.length > 0) {
-    console.error(`${RED}❌ --conclude-merge: ${unresolved.length} unresolved conflict file(s):${RESET}`);
-    for (const f of unresolved) console.error(`   ${f}`);
-    console.error(`${YELLOW}   Resolve every conflict (git add <file>), then re-run /sync --conclude-merge.${RESET}`);
-    if (import.meta.main) {
-      process.exit(1);
-    }
-  }
+const mergeHead = getMergeHeadState(process.cwd());
+const mergeProbe =
+  mergeHead.state === "active" && concludeMerge
+    ? await $`git diff --name-only --diff-filter=U`.env(gitCleanEnvForShell()).quiet().nothrow()
+    : undefined;
+const mergeDecision = assessMergeConclusion(
+  mergeHead,
+  concludeMerge,
+  mergeProbe ? { exitCode: mergeProbe.exitCode, output: mergeProbe.stdout.toString() } : undefined,
+);
+if (!mergeDecision.allowed) {
+  console.error(`${RED}❌ Cannot conclude merge: ${mergeDecision.reason}.${RESET}`);
+  for (const file of mergeDecision.paths ?? []) console.error(`   ${file}`);
+  console.error(`${YELLOW}   Resolve conflicts and retry /sync --conclude-merge, or abort the merge.${RESET}`);
+  if (import.meta.main) process.exit(1);
+}
+if (mergeDecision.allowed && mergeDecision.active) {
   console.log(`${GREEN}✓ --conclude-merge: tree fully resolved — the merge commit follows the gate battery${RESET}`);
 }
 
