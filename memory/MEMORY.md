@@ -4,6 +4,7 @@
 
 | Date | Summary |
 |------|---------|
+| [2026-12-17](2026-12-17.md) | fix(hooks): dedupe settings hooks and resolve commands through project dir |
 | [2026-12-16](2026-12-16.md) | docs(skills): workspace sync (189 files) |
 | [2026-12-15](2026-12-15.md) | docs(context): current-state-only variant context |
 | [2026-12-09](2026-12-09.md) | chore: upgrade template to 0.34.0 (fleet W2-2) |
