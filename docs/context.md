@@ -148,6 +148,8 @@ Every agent file under `agents/` starts with a YAML frontmatter block. The rules
 | `memory/MEMORY.md` | Development log index |
 | `CHANGELOG.md` | User-visible change history |
 
+Context files describe the current state only; wave/phase history and dated change logs belong in `memory/YYYY-MM-DD.md` and `CHANGELOG.md`.
+
 ---
 
 ## Platform-Specific Tools
@@ -168,6 +170,14 @@ Standard package managers for each platform:
 ---
 
 ## Documentation Standards
+
+### Core Writing Principles
+
+1. **Audience-first** — write for the reader; tailor tone, depth, and format to their context.
+2. **Clarity over cleverness** — plain language preferred; no jargon without definition.
+3. **Evidence-based** — all claims supported by sources or data; cite inline.
+4. **Consistent voice** — follow the established style guide for tone and terminology.
+5. **PR required** — all content changes via `/sync`; never direct push to main.
 
 ### Design Foundation
 
@@ -419,6 +429,28 @@ Key rules:
 - Runtime versions live in `toolchain.json` at the repo root — the single hand-maintained SSOT for `bun`, `node` and `python` (`bun` is an exact `x.y.z` pin; `node` a major and `python` a major.minor, both optional). `.tool-versions` is generated from it: regenerate with `bun scripts/toolchain-check.ts --sync` and never hand-edit either file. CI reads the JSON through a `Read pinned toolchain` step, so docs, Dockerfiles and PR text point at `toolchain.json` and never restate a version.
 <!-- COMMON-CONTEXT:END -->
 
+### Core Coding Rules
+
+1. **Think before coding** — state assumptions; if uncertain, ask.
+2. **Simplicity first** — write the minimum code that solves the problem.
+3. **Surgical changes** — touch only what is necessary.
+4. **No hardcoded secrets** — always use env vars / `.env.sample`.
+5. **PR required** — all changes via `/sync`; never direct push to main.
+6. **LF line endings** — all text files use LF; `.gitattributes` defines the checkout policy and `bun scripts/audit.ts` detects violations.
+
+### Package Policy
+
+Prefer OSI-approved licenses: MIT, Apache-2.0, BSD-2-Clause, BSD-3-Clause, ISC.
+Avoid: GPL-3.0, AGPL-3.0, SSPL, BSL unless explicitly justified.
+
+---
+
+## Environment Setup
+
+- Copy `.env.sample` → `.env` and fill in all required values; never commit `.env`.
+- Install runtimes from the pins in `toolchain.json` (`bun install` for the JS/TS workspace; when the variant stack declares Python, create `.venv` and install `requirements.txt`).
+- Required environment keys are documented in `.env.sample`; variant-specific setup commands belong in `docs/co-abap.context.md` § Environment Setup.
+
 ---
 
 ## File Organization Policy
@@ -439,6 +471,10 @@ All agents must follow this file routing policy. **Creating `.md` files at the p
 | Configuration, tooling files | project root (allowed) |
 
 > **Rule**: When creating any file, always specify the full relative path. If unsure, default to `docs/`. Never create `.md` files at the project root unless it is a standard root file listed above.
+
+### Deliverable Artifacts Contract
+
+Every specialist dispatch leaves one durable artifact on disk — never chat output only (MetaGPT-style PRD/design/task hand-off chain). The same contract is stated in each agent file's `## Output Format → Required Deliverable Artifact` section.
 
 ---
 
@@ -539,7 +575,7 @@ Use an external computation tool when the task involves ANY of the following:
 
 > Conflicted-PR recovery (ADR-0081): when origin/main advances past your branch, merge it in early — dev-sync warns at pre-flight naming the diverged shared pipeline files. If a merge conflict lands despite §3.3, resolve it and conclude through the gates with /sync --conclude-merge (bare git commit stays blocked).
 
-> Billing-wall merge authority (ADR-0105 Decision 3, re-authorised 2026-12-06; DEC-20261206-01): when GitHub Actions fails on the account-level billing annotation so no real CI can run, the merge decision comes from `bun scripts/merge-gate.ts` — a verdict-only gate that prints `GREEN` / `BILLING_WALL` / `RED` / `PENDING` / `EMPTY` / `REFUSED` / `UNKNOWN`, exits 0 to permit and 1 to refuse, and never runs a merge itself. An empty check rollup is never green, and `scripts/battery.ts` is the compensation battery it runs. Every merge that lands under the wall records `test-integrity: unverified` with the gate's evidence.
+> Billing-wall merge authority (ADR-0105 Decision 3, re-authorised 2026-12-06; DEC-20261206-01): when GitHub Actions fails on the account-level billing annotation so no real CI can run, the merge decision comes from `bun scripts/merge-gate.ts` — a verdict-only gate that prints `GREEN` / `BILLING_WALL` / `RED` / `PENDING` / `EMPTY` / `REFUSED` / `UNKNOWN`, exits 0 to permit and 1 to refuse, and never runs a merge itself. An empty check rollup is never green, and `scripts/battery.ts` is the compensation battery it runs. Every merge that lands under the wall records `test-integrity: unverified` with the gate's evidence. When the gate exits 0 with a permitting verdict (`GREEN`, or `BILLING_WALL` with a passing compensation battery and evidence), merge under the billing wall with `gh pr merge <number> --repo <owner/repo> --merge --admin --match-head-commit <headSha>` (or the repository's merge-method flag); `--admin` is required because the failed required checks are the billing-wall artefact, not a code failure. If the head changed or the merge command fails, stop and rerun the gate before retrying.
 
 > Protected paths refuse before the rollup is read (ADR-0105 Decision 2, mechanical since merge-gate v1.1.0): the gate resolves `docs/protected-paths.json` and runs the protected-path arm after the author checks and **before** the check-rollup arms, so a PR touching any protected glob is `REFUSED` with `protected_path:<glob>` and can never report GREEN. The config is resolved, not assumed: a `Projects/*` member reads the workspace-root file (which wins over any project-local copy), a standalone checkout reads its own, and `--protected-paths <path>` overrides both. **A standalone scaffolded checkout ships no floor by design** — the SSOT is L0-only and protects workspace authority files, not project files — so it refuses every merge (`protected_paths_config_missing`, fail-closed, never a silent pass) until the operator supplies one: pass `--protected-paths <path>`, or commit a project-owned `docs/protected-paths.json` listing the files the project relies on (for example its own `AGENTS.md`, `.github/workflows/**`, `.githooks/**`, `scripts/hooks/**`, and the floor file itself). The refusal names the standalone case, the escape, and the consequence: no merge under the billing wall until a readable floor exists. Three purely additive carve-outs keep machine-written memory mergeable: the `/sync` session block in `memory/YYYY-MM-DD.md` for the PR's own branch, the `scripts/skill-session-review.ts` block appended to `memory/skill-review/YYYY-MM-DD.md`, and `--fix-structure` `---` separator repairs. Deletions, edits to a pre-existing block, `memory/MEMORY.md`, and `memory/archive/**` stay hold-for-human-merge.
 
@@ -688,4 +724,4 @@ See the workspace governance documentation (Governance Enforcement Layers) and A
 
 ---
 
-*context.md version: 2.30 — the host/provider paragraph states the three-tier platform split: surfaces deliver instruction files, hosts (Orca, OpenCode, dsh, zcode) own none, and deepseek/zai are provider identities whose `platform_surfaces` rows are all `supported: false`; 2.29 — Delivery Integrity & Fleet Membership and Shell Deny-List Baseline sections added (ADR-0115, ADR-0116; U-006/U-007/U-008); 2.28 — the merge-gate protected-path paragraph states the standalone contract explicitly: a scaffolded checkout ships no floor by design (the SSOT is L0-only), so under the billing wall it refuses until the operator passes `--protected-paths <path>` or commits a project-owned `docs/protected-paths.json`, and the refusal names that escape and consequence (T-20261207-021, merge-gate v1.4.0); 2.27 — Country Profiles section records that country-scoped skill lifecycle records (`docs/lifecycle/skills/k-<name>.md`) are pruned together with their assets when a project's `country_config` is retargeted (`scripts/helpers/prune-country-scoped-assets.ts` v0.7.0, T-20261207-023); the Git/PR note gains the protected-path arm the merge gate refuses before it reads the check rollup, with the three additive carve-outs and the no-config refusal (ADR-0105 Decision 2, merge-gate v1.1.0-v1.3.0); the session-log section documents the `memory/skill-review/YYYY-MM-DD.md` append-only block and its per-(date, branch) replacement; 2.26 — §3 intentional-duplicate marker re-seeded after the CONSTITUTION §3 protected-path carve-out wording change (docs/designs/2026-12-08-governance-record-fixes-design.md); 2.25 — Gemini tier ids refreshed to the Gemini 4 lineup (medium gemini-4-neon, low gemini-4-hydrogen) and the model-ID hygiene example literal updated (spec docs/designs/2026-12-07-gemini-tier-mapping-refresh-design.md); 2.24 — Orca host/route sentence added to the package-manager section: tier-pinned launches go through `bun scripts/orca-dispatch.ts` with an `orca_routes` route (ADR-0114; design docs/designs/2026-12-07-orca-multi-tool-tier-routing-design.md); 2.23 — Platform Hooks table rebuilt to the eight platform families of the schema `platform_surfaces.platforms` registry with a pointer and the machine-enforced-versus-descriptive split (the previous four-row table answered for four of eight surfaces); 2.22 — Gemini CLI legacy-note wording aligned with ADR-0111 Decisions 2-3 (removal is deferred, not planned; no surface changed); Repo Context Graph (trail) section added: the project-scoped `trail` MCP server is registered in `.mcp.json` / `.gemini/settings.json` / `.codex/config.toml`, `.trail/` carries the graph and learnings, and a missing binary is reported rather than guessed; Git/PR notes added for the billing-wall merge gate (ADR-0105 Decision 3, re-authorised 2026-12-06; DEC-20261206-01) and for commit/PR attribution; Coding Guidelines gain the single test-runner entry point and the `toolchain.json` SSOT bullets; drift sweep — header and tier block cover Codex and Z.AI (the schema platform registry is authoritative), the directory tree adds `.hermes/` and `.trail/` and marks `.gemini/` as the legacy Google path, the skill-mirror set names five directories, `docs/security.md` joins the Key Files table, the phantom `workspace standards` entry leaves Standard Root Files, and Supported Surfaces is scoped to the workspace and templates with scaffold-time profile pruning (ADR-0100); 2.21 — "Sensitive Content (binding)" subsection added: security-sensitive detail never lands in tracked artifacts, is recorded in the owner's private store with an opaque `PRIV-YYYYMMDD-NN` pointer, and classification is triage-time with doubt resolved as sensitive (ADR-0112; spec docs/designs/2026-12-06-sensitive-content-off-repo-design.md); 2.20 — Security-Sensitive Content and Incident Reporting subsection added (ADR-0110; spec docs/designs/2026-12-02-no-security-sensitive-tickets-design.md); 2.19 — Design Foundation SSOT sentence reworded to the declared-shape rule: the SSOT surface is instantiated per design-foundation.md §4b (single-file `docs/design.md` default or a governed `docs/design/` suite) instead of naming `docs/design.md` as a universal path (U-20261129-002, spec docs/designs/2026-11-29-designlint-scanroots-and-ssot-sentence-design.md); 2.18 — Low tier restored to gemini-3.8-flash per owner ruling (2026-11-28: gemini-4-argon considered and not adopted); 2.17 — Gemini tier ids updated to the Gemini 4 material-named series (high gemini-4-carbon, medium gemini-4-hydrogen) — spec docs/designs/2026-11-28-tier-model-mapping-refresh-design.md; 2.16 — Standard Root Files adds README_ko.md (delivered-file parity: templates/README_ko.md ships to variants; U-20261112-006); 2.15 — Agent Frontmatter section added (U-20261112-002); 2.14 — Supported Surfaces section delivered to projects (footer bump: the section was added at 2.13 without a version bump, so same-version project copies never received it; T-20261001-021)*
+*context.md version: 2.33*

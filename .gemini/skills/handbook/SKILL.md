@@ -1,7 +1,7 @@
 ---
 name: handbook
 scope: common
-version: 0.6.2
+version: 0.8.0
 description: >-
   Document Production Workflow — generates searchable, themed handbooks as
   static sites (GitHub Pages). Three modes: standalone handbook, lecture
@@ -18,7 +18,7 @@ description: >-
   Promoted from co-deck to common (2026-08-30) — usable by any variant.
 status: active
 owner: pm
-last_reviewed: 2026-09-20
+last_reviewed: 2026-12-14
 prerequisites: research (optional — standalone mode has no prerequisites)
 metadata:
   triggers:
@@ -45,14 +45,16 @@ Supports three modes:
 
 Japanese pages (`<html lang="ja">`) default to Meiryo via a `:root:lang(ja)` `--font-family` override in `handbook-variables.css` (Latin fonts first, then Meiryo, Hiragino Kaku Gothic ProN, Noto Sans JP); templates use `var(--font-family)`, and inline SVG text inherits it.
 
-Dark mode is automatic (3-layer: `:root` light → `@media prefers-color-scheme: dark` auto-detect → `.dark` class manual toggle). Multi-language support via separate HTML files per language (`chapter.html` / `chapter_ko.html` / `chapter_en.html`).
+Dark mode is automatic (`:root` light → `.dark` class, applied by `dark-mode-toggle.js` from the OS preference and a saved choice). Multi-language support via separate HTML files per language: the Korean canonical page is the suffix-less file and translations add a suffix (`chapter.html` / `chapter_en.html` / `chapter_ja.html` / `chapter_es.html`); `lang-switcher.js` probes the variants and disables the missing ones.
+
+Sidebar pages are phone-ready: at ≤900px the sidebar becomes an off-canvas drawer (☰ button) — see "Page Contract and Mobile Drawer" below.
 
 ## When to Use
 
 - PM Agent dispatches for handbook creation (H-Stage)
 - User says "make handbook", "create handbook", "build course site"
 - User says "companion handbook" (companion mode with co-deck integration)
-- User says `교재 만들기`, `핸드북 생성`, `강의 자료 사이트`
+- User says the Korean equivalents of "make a handbook", "create a handbook", "course materials site"
 
 ---
 
@@ -70,7 +72,7 @@ Dark mode is automatic (3-layer: `:root` light → `@media prefers-color-scheme:
 | `verify` | Run the full validation chain — `bun run ci` (validate-handbook, symmetry, links, labels, authoring, doctor, a11y, spell, lint, external-links, search) |
 | `sync-upstream` | Maintenance mode (M-Stage) — reflect upstream source changes into an existing handbook (see M-1) |
 | `deploy` | Deploy to GitHub Pages |
-| `doctor` | Run handbook-doctor.ts enhanced static analyzer (12 checks) |
+| `doctor` | Run handbook-doctor.ts enhanced static analyzer (14 checks) |
 
 ### H-0: Confirm Parameters
 
@@ -82,7 +84,7 @@ PM confirms with the user:
 
 > **Dark mode**: No preference needed — auto-detect + manual toggle. All themes include 3-layer dark mode by default.
 
-> **Korean canonical (default `ko`)**: apply references/KOREAN_LANGUAGE.md — plain declarative register (`평서체`), `순우리말`-first preference, Korean proofreading pass before ship (script checks are English-only), and the Korean structural labels that nav/search rely on.
+> **Korean canonical (default `ko`)**: apply references/KOREAN_LANGUAGE.md — plain declarative register, native-Korean-first preference, Korean proofreading pass before ship (script checks are English-only), and the Korean structural labels that nav/search rely on.
 
 > **Companion mode cache reuse**: If companion, H-1 is skipped. The following cached outputs are reused:
 > - `research_notes.md` (Research Package)
@@ -119,7 +121,7 @@ Dispatch the `handbook-reviewer` agent (co-deck; in other variants, dispatch doc
 
 Theme is a **domain decision step** (not just an asset):
 1. Select theme from built-in options (azure, graphite, teal, amber, indigo, native)
-2. Run `bun run apply-theme --theme <name>`
+2. Run `bun run apply-theme` (the scaffolded `package.json` script is pinned to `--theme <chosen>`; change the pin to re-theme — an unpinned run falls back to `azure`)
 3. Generate CSS with 3-layer dark mode
 4. Update `search-manifest.json` (register new pages), then run `bun run build-search-index --docs-dir docs` to regenerate `search-data.js` — `site-search.js` consumes the generated `SEARCH_DATA` global and is **never edited by hand**
 5. Generate/update `<meta>` tags
@@ -133,7 +135,7 @@ PM runs secret scan, then deploys to GitHub Pages.
 ## Maintenance Mode (M-Stage) — Existing Handbooks
 
 For fielded handbooks (e.g. `Handbooks/intro-to-ai-harness`, `Handbooks/multi-agent-harness-handbook`).
-Triggered by "update handbook", "handbook sync", `교재 업데이트`, or an upstream standards change.
+Triggered by "update handbook", "handbook sync", the Korean phrase for "update handbook", or an upstream standards change.
 Full checklists: `references/MAINTENANCE_PLAYBOOK.md`. Ground rule (adopted from teachme): maintenance is **add-and-amend only** — never delete participant-facing content or user files; supersede instead. Each M-stage ends in `bun run ci` +
 `bun run check-i18n` (all 4 languages green), a CHANGELOG entry, and a PR — handbooks are
 independent git repositories and land PR-only, in English.
@@ -151,7 +153,7 @@ Mechanical sweep that must land together with the content (see playbook for the 
 chapter-nav chains (prev/next symmetry), nav sidebars, `index.html` cards ×4 languages,
 `search-manifest.json` + `build-search-index`, lecture guide (schedule row, instructor note,
 quiz), course overview (schedule block, topics row), README curriculum, and — on renumber — a
-localized number-variant sweep (`13장`/`Chapter 13`/`第13章`/`Capítulo 13`/`Ch.13`/`Ch. 13`/`13章`/`Cap.13`/`Cap. 13`, lowercase included) across hrefs, titles, SVG `<text>` labels, READMEs, and the manifest.
+localized number-variant sweep (`Chapter 13`/`Ch.13`/`Ch. 13`/`Capítulo 13`/`Cap.13`/`Cap. 13` and the localized numeral forms each edition uses, lowercase included) across hrefs, titles, SVG `<text>` labels, READMEs, and the manifest.
 
 ### M-3: Schedule Consistency
 
@@ -164,7 +166,7 @@ programmatically from the table cells; never hand-sum. Update note strings that 
 
 The baseline date ("ai-workspace-standards main (YYYY-MM-DD)") lives in the `FOOTERS` constant
 of `scripts/update-footers.ts` — bump the constant, run the script site-wide. Never hand-edit
-per-page footers; version-row values (e.g. `문서 수집일`) are page content and stay untouched.
+per-page footers; version-row values (e.g. the document-collection date label) are page content and stay untouched.
 
 ### M-5: Verification Triage
 
@@ -173,6 +175,10 @@ reproduce it on a clean tree (`git stash` → rerun → `git stash pop`) — num
 transient external-link timeouts (e.g. YouTube) are usually pre-existing or flaky; retry once
 before diagnosing.
 
+### M-6: Re-vendor Assets and Toolkit
+
+When this skill's assets or the toolkit change (e.g. the mobile sidebar drawer): copy the CSS/JS byte-for-byte into the handbook, regenerate the theme with the handbook's pinned `--theme`, re-vendor the scripts, run `bun run migrate-sidebar-drawer`, then `bun run ci` + `check-structure`. Checklist: `references/MAINTENANCE_PLAYBOOK.md` §7.
+
 ---
 
 ## Output Format
@@ -180,26 +186,30 @@ before diagnosing.
 ```
 handbook/
 ├── docs/
-│   ├── index.html
+│   ├── index.html                          # landing page (div.wrap, no sidebar)
 │   ├── search-manifest.json                # Search index SSOT ({ path, title, lang } per page)
 │   ├── chapters/
 │   │   ├── chapter_01.html
-│   │   ├── chapter_01_ko.html
+│   │   ├── chapter_01_en.html
 │   │   └── ...
 │   ├── course-overview.html
 │   ├── instructor-guide.html
-│   └── assets/
-│       ├── css/handbook-variables.css
-│       ├── css/handbook-components.css
-│       ├── js/site-search.js               # Consumes SEARCH_DATA — never edited by hand
-│       ├── js/search-data.js               # AUTO-GENERATED by build-search-index.ts
-│       ├── js/copy-code.js                 # Shared copy-button impl (extract-copycode.ts)
-│       ├── js/inpage-search.js
-│       ├── js/dark-mode-toggle.js
-│       ├── js/lang-switcher.js
+│   └── assets/                             # FLAT: scripts at assets/*.js, CSS at assets/css/
+│       ├── css/handbook-variables.css      # theme tokens (generated by apply-handbook-theme.ts)
+│       ├── css/handbook-components.css     # structural CSS incl. the SIDEBAR-DRAWER v1 block
+│       ├── sidebar-toggle.js               # mobile drawer (loaded in <head> of every sidebar page)
+│       ├── site-search.js                  # Consumes SEARCH_DATA — never edited by hand
+│       ├── search-data.js                  # AUTO-GENERATED by build-search-index.ts (never vendored)
+│       ├── copy-code.js                    # Shared copy-button impl
+│       ├── inpage-search.js
+│       ├── diagram-zoom.js                 # data-zoom SVG zoom controls
+│       ├── dark-mode-toggle.js
+│       ├── lang-switcher.js
 │       └── images/
+├── data/document-meta.json                 # internal per-page metadata registry (never rendered)
 ├── scripts/
 │   ├── nav-utils.ts                        # Shared HTML-parsing helpers (vendored toolkit)
+│   ├── sanitize-strings.ts                 # Vendored helper (imported by check-a11y/-spell/-lint/-generated-content/-i18n-parity)
 │   ├── validate-handbook.ts                # Unified validator (--checks all = 8 groups)
 │   ├── build-search-index.ts               # Manifest → search-data.js generator
 │   ├── validate-nav.ts                     # Runs broken-links + symmetry + labels + search checks
@@ -208,7 +218,10 @@ handbook/
 │   ├── check-authoring.ts
 │   ├── check-a11y.ts / check-spell.ts / check-lint.ts / check-external-links.ts / check-generated-content.ts
 │   ├── apply-handbook-theme.ts
+│   ├── migrate-sidebar-drawer.ts           # Idempotent codemod: adds sidebar-toggle.js to sidebar pages (--check for CI)
 │   ├── update-footers.ts                   # FOOTERS constant = per-language site footer SSOT
+│   ├── extract-document-meta.ts            # One-shot: legacy document-meta block → data/document-meta.json
+│   ├── check-document-meta.ts              # CI: metadata stays registry-only, no page renders it
 │   └── handbook-doctor.ts
 ├── package.json                            # `bun run ci` = exact CI check chain
 ├── CHANGELOG.md
@@ -219,7 +232,41 @@ handbook/
 > toolkit shared by the fielded handbooks. The canonical source is
 > `templates/common/scripts/handbook/` (L1); fielded handbooks re-vendor from the
 > template. Handbook-local fixes must be backported to the template first — never
-> patch one copy only.
+> patch one copy only. **The assets are vendored the same way**: this skill's
+> `assets/css/*.css` and `assets/js/*.js` (source folder `assets/js/`) are the canonical set;
+> a handbook keeps them byte-identical in flat `docs/assets/` (only `search-data.js` and the
+> theme-generated `handbook-variables.css` legitimately differ per project). Re-vendor procedure:
+> `references/MAINTENANCE_PLAYBOOK.md` §7 (M-6).
+
+## Page Contract and Mobile Drawer
+
+All sidebar pages (every `templates/*.html` except `index.html`; `base.html` is the bare skeleton) follow one contract — full text in `references/BUILD_GUIDE.md` "Page Contract":
+
+- `<head>`: CSP meta (`script-src 'self'`), the two CSS links, then `<script src="…/assets/sidebar-toggle.js"></script>` **without `defer`** (so the `sidebar-js` marker class is set before first paint). Paths are depth-relative and flat (`assets/` at the docs root, `../assets/` one level down).
+- Body: `div.layout > nav` (with `.nav-home`, `.nav-title`, `.nav-section`) + `main > article.reading`; prev/next in `div.chapter-nav`; no inline `<style>`/`<script>`.
+- Index pages (`div.wrap`) have no sidebar and do not load `sidebar-toggle.js`.
+- Mobile (≤900px): `html.sidebar-js .layout > nav` is an off-canvas drawer toggled by a ☰ button (`aria-expanded`, backdrop, `Esc`/link/backdrop close, focus trap, `inert` on `main`, bfcache + resize force-close). Without the script the CSS keeps a bounded stacked nav (≤50vh), so a page the codemod missed stays usable. Desktop (≥901px) is unchanged.
+- Guards: `check-structure` (script in `<head>` of every sidebar page once `assets/sidebar-toggle.js` exists), `handbook-doctor` check 14 (`/* SIDEBAR-DRAWER v1 */` marker), `bun run migrate-sidebar-drawer [--check]`, and the QUALITY_CHECKLIST "Mobile" block (360/414/768/901px).
+
+## Opening Contract and Internal Metadata
+
+Every chapter, section, appendix, practice and reference page opens with exactly five elements, in this order — no exceptions, because readers learn one shape and meet it everywhere:
+
+1. `div.chapter-eyebrow` — chapter number, chapter + section, appendix letter, shared-reference label
+2. `h1` — title in the page's own language (a Korean page never keeps an English working title such as "Sub-Agent Usage Details — Codex-Focused")
+3. `p.lead` — 2–3 sentences of plain declarative prose (plain declarative in Korean, `だ/である` in Japanese). State the question the page answers and the scope; the last sentence may name what the page covers.
+4. `p.source-line` — one line, external references only. Omit it when the page has no verifiable source; never invent a source, and never put sibling-page links here.
+5. `div.keypoints` → `div.kp-title` + 3–4 `li` — each item describes *what is covered* ("what it is and how it works, briefly"), not a copied section heading ("1. Define roles").
+
+`kp-title` names the unit, matching the page type: chapter, section, appendix, document, exercise, workshop or course (e.g. "What this chapter covers"), localized in each language edition. Never open with `p.subtitle`, `div.document-meta`, a second key-points block, marketing adjectives, or a polite-form register.
+
+**Per-page metadata is never rendered.** Target version, reference URLs, collection date, version-check method, purpose, authored date and related documents live in `data/document-meta.json` (`schema: 1`, `documents[]` of `path` / `lang` / `title` / `fields` / `links`). `scripts/extract-document-meta.ts` imports legacy inline blocks (it refuses to overwrite a populated registry); `scripts/check-document-meta.ts` fails CI if any page renders `document-meta` or `document-meta-label`, or if an entry points at a missing file. Shared site-version text stays in `scripts/update-footers.ts`.
+
+**SVG text is painted by `fill`, not `color`.** Write `fill="var(--text)"` or `style="fill:var(--text)"`. `style="color:…"` on `<text>` is silently ignored, so the text renders black and disappears in dark mode. Check a diagram in both themes before shipping it; hex/`white` fills are only for marks drawn on top of an accent fill.
+
+**`narrow-col-N` is opt-in for short vocabularies only.** Apply it when the column holds bounded values (tier labels, sequential/partial/none) — never to a free-text column, where the fixed `ch` width plus `nowrap` overflows and squeezes its neighbour. A short first column (field names such as `handoff_from`) opts in with a two-class selector on the table (e.g. `.compare-grid .table-fields td:first-child`), which is what tells `check-tables` the nowrap is deliberate.
+
+**Navigation is complete or it does not ship.** Every sidebar page carries both `class="prev"` and `class="next"` in `div.chapter-nav` except the true first and last page, and the appendix chain must reach every appendix. `check-symmetry` is the gate.
 
 ## Related Skills
 
@@ -231,6 +278,6 @@ handbook/
 ## References
 
 - `references/MAINTENANCE_PLAYBOOK.md` — M-Stage checklists: upstream sync, add/renumber chapter sweep, schedule consistency, verification triage (2026-09-20 field incidents)
-- `references/KOREAN_LANGUAGE.md` — Korean-canonical authoring: register, `순우리말`-first, spacing/typography, SVG labels, check interplay, proofreading pass, ko→out translation mappings
+- `references/KOREAN_LANGUAGE.md` — Korean-canonical authoring: register, native-Korean-first, spacing/typography, SVG labels, check interplay, proofreading pass, ko→out translation mappings
 - `references/I18N_PARITY_PLAYBOOK.md` — canonical-first multilingual maintenance rules
 - `references/AUTHORING_GUIDELINES.md`, `references/SECTION_TYPES.md`, `references/QUALITY_CHECKLIST.md`, `references/BUILD_GUIDE.md`

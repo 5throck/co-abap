@@ -1,5 +1,5 @@
 {
-  "created": "2026-12-09",
+  "created": "2026-12-16",
   "variant": "co-abap",
   "l1_source": "templates/common/scripts",
   "scripts": {
@@ -36,11 +36,11 @@
       "status": "active"
     },
     "archive-memory.ts": {
-      "version": "1.2.0",
+      "version": "1.3.0",
       "status": "active"
     },
     "audit.ts": {
-      "version": "2.79.0",
+      "version": "2.81.0",
       "status": "active"
     },
     "bootstrap-stages.ts": {
@@ -92,7 +92,7 @@
       "status": "active"
     },
     "helpers/skills-registry.ts": {
-      "version": "1.2.0",
+      "version": "1.3.0",
       "status": "active"
     },
     "evidence-backport-scan.ts": {
@@ -104,7 +104,7 @@
       "status": "active"
     },
     "dev-sync.ts": {
-      "version": "1.66.1",
+      "version": "1.67.1",
       "status": "active"
     },
     "dispatch-parallel.ts": {
@@ -136,11 +136,11 @@
       "status": "active"
     },
     "generate-skill-lifecycle-records.ts": {
-      "version": "1.4.0",
+      "version": "1.5.0",
       "status": "active"
     },
     "generate-version-manifest.ts": {
-      "version": "1.14.1",
+      "version": "1.15.0",
       "status": "active"
     },
     "graph-delta-log.ts": {
@@ -187,6 +187,10 @@
       "version": "1.3.1",
       "status": "active"
     },
+    "helpers/context-current-state.ts": {
+      "version": "1.0.0",
+      "status": "active"
+    },
     "helpers/context-sections.ts": {
       "version": "1.8.1",
       "status": "active"
@@ -196,7 +200,7 @@
       "status": "active"
     },
     "helpers/merge-state.ts": {
-      "version": "1.0.0",
+      "version": "1.1.0",
       "status": "active"
     },
     "helpers/scaffold-markers.ts": {
@@ -464,7 +468,7 @@
       "status": "active"
     },
     "lib/repo-integrity.ts": {
-      "version": "1.2.0",
+      "version": "1.2.1",
       "status": "active"
     },
     "lib/upgrade-policy.ts": {
@@ -532,7 +536,7 @@
       "status": "active"
     },
     "lifecycle-sync-audit.ts": {
-      "version": "1.27.0",
+      "version": "1.27.1",
       "status": "active"
     },
     "lint-instructions.ts": {
@@ -544,7 +548,7 @@
       "status": "active"
     },
     "merge-gate.ts": {
-      "version": "1.7.0",
+      "version": "1.8.1",
       "status": "active"
     },
     "migrate-quality-gates.ts": {
@@ -580,7 +584,7 @@
       "status": "active"
     },
     "setup-github-branch-protection.ts": {
-      "version": "1.0.1",
+      "version": "1.1.1",
       "status": "active"
     },
     "spec-register.ts": {
@@ -592,7 +596,7 @@
       "status": "active"
     },
     "skill-session-review.ts": {
-      "version": "1.4.1",
+      "version": "1.5.1",
       "status": "active"
     },
     "sync-md.ts": {
@@ -608,7 +612,7 @@
       "status": "active"
     },
     "sync-skills.ts": {
-      "version": "1.11.0",
+      "version": "1.12.0",
       "status": "active"
     },
     "team-builder.ts": {
@@ -620,7 +624,7 @@
       "status": "active"
     },
     "handbook/apply-handbook-theme.ts": {
-      "version": "1.2.0",
+      "version": "1.3.0",
       "status": "active"
     },
     "handbook/build-search-index.ts": {
@@ -636,7 +640,7 @@
       "status": "active"
     },
     "handbook/check-external-links.ts": {
-      "version": "1.3.1",
+      "version": "1.3.4",
       "status": "active"
     },
     "handbook/check-generated-content.ts": {
@@ -668,7 +672,7 @@
       "status": "active"
     },
     "handbook/check-structure.ts": {
-      "version": "1.0.1",
+      "version": "1.1.0",
       "status": "active"
     },
     "handbook/check-symmetry.ts": {
@@ -688,11 +692,15 @@
       "status": "active"
     },
     "handbook/handbook-doctor.ts": {
-      "version": "1.0.1",
+      "version": "1.1.0",
       "status": "active"
     },
     "handbook/handbook-sync-audit.ts": {
       "version": "1.0.1",
+      "status": "active"
+    },
+    "handbook/migrate-sidebar-drawer.ts": {
+      "version": "1.0.0",
       "status": "active"
     },
     "handbook/nav-utils.ts": {
@@ -700,7 +708,7 @@
       "status": "active"
     },
     "handbook/scaffold-handbook.ts": {
-      "version": "1.3.1",
+      "version": "1.4.0",
       "status": "active"
     },
     "handbook/update-footers.ts": {
@@ -716,15 +724,19 @@
       "status": "active"
     },
     "tests/apply-handbook-theme.test.ts": {
-      "version": "1.0.2",
+      "version": "1.1.0",
       "status": "active"
     },
     "tests/check-structure.test.ts": {
-      "version": "1.0.1",
+      "version": "1.1.1",
       "status": "active"
     },
     "tests/deploy-readme-patch.test.ts": {
       "version": "1.0.2",
+      "status": "active"
+    },
+    "tests/handbook-mobile-drawer.test.ts": {
+      "version": "1.2.1",
       "status": "active"
     },
     "translate-readme.ts": {
@@ -744,7 +756,7 @@
       "status": "active"
     },
     "validate-doc-folder.ts": {
-      "version": "1.8.0",
+      "version": "1.9.0",
       "status": "active"
     },
     "validate-docs-links.ts": {
@@ -784,7 +796,7 @@
       "status": "active"
     },
     "validate-templates.ts": {
-      "version": "1.95.0",
+      "version": "1.96.0",
       "status": "active"
     },
     "validate-variant-readiness.ts": {

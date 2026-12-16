@@ -1,4 +1,47 @@
-// @version 1.4.1
+// @version 1.5.1
+// v1.5.1 (2026-12-14, U-20261214-001 + U-20261214-003): (1) aggregate
+//           re-derivation preserves what an earlier run wrote — when a re-run
+//           derives NO structural findings, the `## Structural Findings
+//           (session-modified skills)` section of the prior same-date block is
+//           carried forward verbatim instead of being dropped (the touched-skill
+//           set is recomputed from the working tree on every run, so a re-run
+//           after the change is committed sees an empty set); a block that DOES
+//           have findings never duplicates the carried section. Appended
+//           non-block text was already preserved and stays untouched.
+//           (2) The governance-record version-mention check applies only when
+//           the record actually carries a `## Changelog` or `## Version
+//           History` heading — the generator writes neither, so 108/109 records
+//           used to WARN on every touch, hiding a record that genuinely omits a
+//           version bump; records without such a section now report at most one
+//           INFO line per run.
+// v1.5.0 (2026-12-14, spec docs/designs/2026-12-14-skill-review-single-writer-design.md,
+//           T-20261207-010 + T-20261207-015 follow-up): ONE WRITER, ONE FILE PER
+//           DATE. The v1.4.x write is idempotent per (date, branch) but still
+//           lets N parallel branches read-modify-write the same
+//           memory/skill-review/<date>.md region, so each parallel merge
+//           conflicts (2026-12-07 held 54 blocks). The script is now
+//           REPORT-ONLY by default: it parses evidence, derives symptoms, runs
+//           the structural checks, and emits console/JSON output without
+//           creating, modifying, or deleting anything under memory/skill-review/.
+//           `--aggregate` opts into the single write and fails closed (exit 2)
+//           unless HEAD is the repository default branch (main/master, with
+//           origin/HEAD corroboration when it resolves). The aggregate target is
+//           `--date D` when supplied, otherwise the PREVIOUS local day — never
+//           "today". Aggregation collapses every generated block for that date
+//           into one block at the first block's position, deletes the later
+//           same-date segments with their preceding separator, keeps every other
+//           segment byte-identical, harvests human triage from ALL same-date
+//           blocks (first non-empty value in file order wins), and reports
+//           created|collapsed|appended|unchanged. Idempotent and byte-stable: a
+//           second run over unchanged inputs writes nothing. An append to a file
+//           that already ends on a `---` separator reuses it instead of emitting
+//           a second one (`---\n\n---\n\n#`, which left an empty segment). The
+//           generated block keeps the H1 + attribution header
+//           evaluateSkillReviewAppend pins and carries a date-only marker `<!--
+//           skill-session-review:block date=<date> aggregate=1 -->`. `--branch` /
+//           SKILL_SESSION_REVIEW_BRANCH stay accepted but affect only the
+//           report-only diagnostic and the JSON branch field. Exit codes: 0 ok,
+//           1 internal error, 2 aggregate authorization/date refusal.
 // v1.4.1 (2026-12-07, T-20261207-015): marker placement aligned with the
 //           merge-gate carve-out that landed under T-20261207-010 (merge-gate
 //           v1.3.0 evaluateSkillReviewAppend): the generated block's FIRST
@@ -65,27 +108,31 @@
 //   - re-runs skill-dependency-analysis.ts --skill <name> per touched skill
 //
 // Usage:
-//   bun scripts/skill-session-review.ts                    # today
+//   bun scripts/skill-session-review.ts                    # today, report-only
 //   bun scripts/skill-session-review.ts --date 2026-09-06
 //   bun scripts/skill-session-review.ts --json             # machine-readable
 //   bun scripts/skill-session-review.ts --dry-run          # no file writes
-//   bun scripts/skill-session-review.ts --branch <name>    # block identity override
+//   bun scripts/skill-session-review.ts --aggregate        # write YESTERDAY's aggregate (default branch only)
+//   bun scripts/skill-session-review.ts --aggregate --date 2026-12-14
 //
-// Block identity (v1.4.x): the target file holds ONE generated block per (date,
-// branch). The branch resolves from --branch, then SKILL_SESSION_REVIEW_BRANCH,
-// then git. A re-run replaces the segment carrying its own marker and leaves
-// every other segment (another branch, legacy markerless blocks) untouched, so
-// the write is idempotent and never stacks duplicates.
+// Write mode (v1.5.0, single writer): only `--aggregate` writes, and only when
+// HEAD is the default branch. The file holds exactly ONE generated block per
+// date, keyed by its `# Skill Session Review — <date>` heading. Aggregation
+// replaces the first same-date block in place, collapses later same-date blocks
+// into it, and never touches another date's block or hand-written prose.
 //
 // Exit codes: 0 always for evidence-accumulation issues (WARN-only by design,
-// ADR-0055 WARN-first playbook); 1 on internal errors only.
+// ADR-0055 WARN-first playbook); 1 on internal errors only; 2 when an
+// `--aggregate` run is refused (non-default branch, detached HEAD, or an
+// invalid --date). A refusal never creates, truncates, or partially writes.
 import { $ } from "bun";
 import * as fs from "node:fs";
 import * as path from "node:path";
 import { parseSkillsUsed, type SkillEvidence } from "./lib/skills-used.ts";
+import { localDateISO } from "./lib/local-date.ts";
 import { escapeQuotedString } from "./helpers/sanitize-strings.ts";
 
-const VERSION = "1.4.1";
+const VERSION = "1.5.1";
 const GREEN = "\x1b[32m";
 const YELLOW = "\x1b[33m";
 const CYAN = "\x1b[36m";
@@ -94,17 +141,54 @@ const RESET = "\x1b[0m";
 const args = process.argv.slice(2);
 const JSON_MODE = args.includes("--json");
 const DRY_RUN = args.includes("--dry-run");
+/** v1.5.0: opt into the single-writer aggregate. Default is report-only. */
+const AGGREGATE = args.includes("--aggregate");
 const BRANCH_ENV = "SKILL_SESSION_REVIEW_BRANCH";
 const branchArgIdx = args.indexOf("--branch");
 const BRANCH_ARG = branchArgIdx !== -1 ? (args[branchArgIdx + 1] ?? "") : "";
 const dateArgIdx = args.indexOf("--date");
-const date =
-  dateArgIdx !== -1 && args[dateArgIdx + 1]
-    ? args[dateArgIdx + 1]
-    : (() => {
-        const d = new Date();
-        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-      })();
+/**
+ * v1.5.0: the aggregate target defaults to the PREVIOUS local day (the nightly
+ * runner's close-out sync reports on the day whose evidence is complete), while
+ * the report-only default stays "today" (a feature-branch sync reports on the
+ * evidence it just wrote). An invalid --date refuses in aggregate mode and
+ * falls back to the default otherwise.
+ */
+const DATE_ARG = dateArgIdx !== -1 && args[dateArgIdx + 1] ? args[dateArgIdx + 1]! : "";
+const date = DATE_ARG || (AGGREGATE ? previousLocalDateISO() : localDateISO());
+
+/** Local calendar date `YYYY-MM-DD` for the previous day. */
+export function previousLocalDateISO(now: Date = new Date()): string {
+  const d = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  d.setDate(d.getDate() - 1);
+  return localDateISO(d);
+}
+
+/** True when `value` is `YYYY-MM-DD` AND a date that exists on the calendar. */
+export function isRealCalendarDate(value: string): boolean {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
+  if (!m) return false;
+  const year = Number(m[1]);
+  const month = Number(m[2]);
+  const day = Number(m[3]);
+  const dt = new Date(year, month - 1, day);
+  return dt.getFullYear() === year && dt.getMonth() === month - 1 && dt.getDate() === day;
+}
+
+/**
+ * Resolve the aggregate target date: `--date D` when supplied (validated), the
+ * previous local day otherwise. Never "today" (design 2026-12-14 §Mode split).
+ */
+export function resolveAggregateTargetDate(
+  dateArg: string,
+  now: Date = new Date(),
+): { ok: true; date: string } | { ok: false; why: string } {
+  const raw = dateArg.trim();
+  if (!raw) return { ok: true, date: previousLocalDateISO(now) };
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(raw)) return { ok: false, why: "date_malformed" };
+  if (!isRealCalendarDate(raw)) return { ok: false, why: "date_not_calendar_date" };
+  return { ok: true, date: raw };
+}
 
 const SYMPTOM_TYPES = new Set([
   "description_trigger_mismatch",
@@ -113,7 +197,7 @@ const SYMPTOM_TYPES = new Set([
   "outcome_failure",
 ]);
 
-interface ReviewRecord {
+export interface ReviewRecord {
   skill: string;
   observed_symptom: { type: string; description: string };
   evidence: { sessions: number; occurrences: number; sessions_list: string[] };
@@ -222,6 +306,40 @@ function readFrontmatterField(skill: string, field: string): string | null {
   return m ? m[1].trim() : null;
 }
 
+/** Headings a governance record uses to carry its own version history. */
+const VERSION_HISTORY_HEADING_RE = /^##\s+(Changelog|Version History)\s*$/im;
+
+/**
+ * True when a governance record carries a version-history section.
+ * `generate-skill-lifecycle-records.ts` writes neither heading today, so the
+ * version-mention check below is only meaningful on records that do
+ * (U-20261214-003).
+ */
+export function hasVersionHistorySection(record: string): boolean {
+  return VERSION_HISTORY_HEADING_RE.test(record);
+}
+
+export interface GovernanceVersionCheck {
+  /** False when the record has no section the check could read. */
+  applies: boolean;
+  /** True when the record text contains the skill's current version. */
+  mentioned: boolean;
+}
+
+/**
+ * Decision core for the governance-record version check: the version-mention
+ * requirement applies ONLY to a record that actually carries a `## Changelog`
+ * or `## Version History` heading. A record with neither heading is skipped —
+ * warning on it would fire on nearly every touched skill and hide the real
+ * signal (a record that omits a version bump it should carry).
+ */
+export function checkGovernanceVersionMention(record: string, version: string): GovernanceVersionCheck {
+  return {
+    applies: hasVersionHistorySection(record),
+    mentioned: version !== "" && record.includes(version),
+  };
+}
+
 export function manifestVersion(skill: string): string | null {
   const p = path.join(import.meta.dir, "..", "docs", "VERSION_MANIFEST.md");
   if (!fs.existsSync(p)) return null;
@@ -235,6 +353,7 @@ export function manifestVersion(skill: string): string | null {
 
 export async function runStructuralChecks(skills: string[]): Promise<string[]> {
   const findings: string[] = [];
+  let recordsWithoutVersionHistory = 0;
   for (const skill of skills) {
     // U-20261031-001 (design R2.1): strict name allowlist — reject before
     // any downstream use (fs paths, `bun -e`, new RegExp, subprocess args).
@@ -252,8 +371,16 @@ export async function runStructuralChecks(skills: string[]): Promise<string[]> {
     const gov = path.join(import.meta.dir, "..", "docs", "lifecycle", "skills", `${skill}.md`);
     if (fs.existsSync(gov)) {
       const govContent = fs.readFileSync(gov, "utf-8");
-      if (fmVersion && !govContent.includes(fmVersion)) {
-        findings.push(`WARN ${skill}: governance record Changelog does not mention version ${fmVersion}`);
+      const versionCheck = checkGovernanceVersionMention(govContent, fmVersion ?? "");
+      if (versionCheck.applies) {
+        if (fmVersion && !versionCheck.mentioned) {
+          findings.push(`WARN ${skill}: governance record Changelog does not mention version ${fmVersion}`);
+        }
+      } else {
+        // U-20261214-003: the generator writes no version-history section, so a
+        // missing mention is not evidence of a missed bump. Counted, reported
+        // once below — not one WARN per skill.
+        recordsWithoutVersionHistory++;
       }
     } else {
       findings.push(`WARN ${skill}: no governance record at docs/lifecycle/skills/${skill}.md`);
@@ -282,6 +409,11 @@ export async function runStructuralChecks(skills: string[]): Promise<string[]> {
       }
     }
   }
+  if (recordsWithoutVersionHistory > 0) {
+    findings.push(
+      `INFO: ${recordsWithoutVersionHistory} governance record(s) carry no '## Changelog' or '## Version History' section — version mention not checked (the record generator writes none)`,
+    );
+  }
   return findings;
 }
 
@@ -306,6 +438,47 @@ function escapeRe(value: string): string {
 /** Marker line that identifies a generated block and keys its replacement. */
 export function reviewBlockMarker(date: string, branch: string): string {
   return `<!-- ${REVIEW_BLOCK_MARKER} date=${date} branch=${branch} -->`;
+}
+
+/**
+ * v1.5.0 date-only marker for an aggregate block. The marker is not the key
+ * (legacy markerless blocks collapse too, and the merge gate never reads it); it
+ * exists so a human and a test can tell an aggregate block from a legacy
+ * branch-keyed one.
+ */
+export function reviewAggregateMarker(date: string): string {
+  return `<!-- ${REVIEW_BLOCK_MARKER} date=${date} aggregate=1 -->`;
+}
+
+/** True when the file uses `main`/`master` as its checked-out default branch. */
+export interface AggregateGuard {
+  ok: boolean;
+  branch: string | null;
+  why: string;
+}
+
+/**
+ * Fail-closed default-branch guard (design 2026-12-14 §Default-branch guard).
+ * Read-only: resolves HEAD's branch name, requires exactly `main`/`master`, and
+ * corroborates against `origin/HEAD` when that ref resolves. There is no
+ * override flag and no environment bypass.
+ */
+export async function checkAggregateGuard(): Promise<AggregateGuard> {
+  const head = await $`git symbolic-ref --quiet --short HEAD`.quiet().nothrow();
+  const branch = head.exitCode === 0 ? head.stdout.toString().trim() : "";
+  if (!branch) return { ok: false, branch: null, why: "detached_head" };
+  if (branch !== "main" && branch !== "master") {
+    return { ok: false, branch, why: `not_default_branch:${branch}` };
+  }
+  const origin = await $`git symbolic-ref --quiet --short refs/remotes/origin/HEAD`.quiet().nothrow();
+  const originRef = origin.exitCode === 0 ? origin.stdout.toString().trim() : "";
+  if (originRef) {
+    const originDefault = originRef.replace(/^origin\//, "");
+    if (originDefault !== branch) {
+      return { ok: false, branch, why: `default_branch_mismatch:${branch}!=${originDefault}` };
+    }
+  }
+  return { ok: true, branch, why: "" };
 }
 
 /**
@@ -449,7 +622,7 @@ function hasTriage(t: Triage): boolean {
   );
 }
 
-function renderEntry(r: ReviewRecord, t?: Triage): string[] {
+export function renderEntry(r: ReviewRecord, t?: Triage, entryDate: string = date): string[] {
   // Triage is applied on the way out, never by mutating the caller's records —
   // renderMarkdown must stay a pure function of its inputs.
   const likely = t && t.likely_cause !== "" ? t.likely_cause : r.diagnosis.likely_cause;
@@ -460,7 +633,7 @@ function renderEntry(r: ReviewRecord, t?: Triage): string[] {
   const lines: string[] = [];
   lines.push(`## Skill Review Entry — ${r.skill}`, "", "```yaml");
   lines.push(`skill: ${r.skill}`);
-  lines.push(`date: ${date}`);
+  lines.push(`date: ${entryDate}`);
   lines.push(`observed_symptom:`);
   lines.push(`  type: ${r.observed_symptom.type}`);
   lines.push(`  description: "${escapeQuotedString(r.observed_symptom.description)}"`);
@@ -488,6 +661,16 @@ function renderEntry(r: ReviewRecord, t?: Triage): string[] {
  * already on disk, if any: its filled human triage is carried forward so a
  * replace never destroys triage work, and triaged entries the evidence no
  * longer derives are kept verbatim.
+ *
+ * v1.5.0 `opts` (additive, defaults preserve the v1.4.x call shape):
+ *  - `date`     — target date (aggregate may render a different day than the
+ *                 module's report-only default);
+ *  - `aggregate`— emit the date-only aggregate marker instead of the
+ *                 branch-keyed one;
+ *  - `triage`   — a pre-merged triage map (all same-date blocks harvested by
+ *                 `mergeTriage`); overrides `priorOwnBlock` when supplied.
+ *  - `carriedFindings` — a prior same-date block's Structural Findings section
+ *                 to re-emit when this run derived none (U-20261214-001).
  */
 export function renderMarkdown(
   records: Map<string, ReviewRecord>,
@@ -495,8 +678,10 @@ export function renderMarkdown(
   findings: string[],
   branch = "unknown",
   priorOwnBlock: string | null = null,
+  opts: { date?: string; aggregate?: boolean; triage?: Map<string, Triage>; carriedFindings?: string | null } = {},
 ): string {
-  const triage = extractTriage(priorOwnBlock);
+  const targetDate = opts.date ?? date;
+  const triage = opts.triage ?? extractTriage(priorOwnBlock);
   // Triaged entries that are no longer derived stay in the file verbatim —
   // deliberate human adjudication is not silently deleted by a later run.
   const retired = [...triage.entries()].filter(([key, t]) => !records.has(key) && hasTriage(t));
@@ -512,12 +697,12 @@ export function renderMarkdown(
   // Header shape is FIXED by the merge-gate carve-out (T-20261207-010,
   // evaluateSkillReviewAppend): the first content line is the H1, the
   // attribution line follows, then the identity marker. It stays inside the
-  // block so a replace keyed on (date, branch) can find it.
-  lines.push(`# Skill Session Review — ${date}`, "");
+  // block so the aggregate path can replace it.
+  lines.push(`# Skill Session Review — ${targetDate}`, "");
   lines.push(`> Auto-generated by scripts/skill-session-review.ts v${VERSION}.`);
   lines.push(`> \`observed_symptom\` + \`evidence\` are automatic. \`diagnosis\` and \`candidate\``);
   lines.push(`> are filled at human triage (PM / lifecycle-manager). Never auto-applied.`, "");
-  lines.push(reviewBlockMarker(date, branch), "");
+  lines.push(opts.aggregate ? reviewAggregateMarker(targetDate) : reviewBlockMarker(targetDate, branch), "");
   lines.push("## Summary", "");
   lines.push(`- observation_count: ${records.size}`);
   lines.push(`- evidence_sessions: ${sessionsSet.size}`);
@@ -528,31 +713,246 @@ export function renderMarkdown(
     // symptoms classified" — the old message blamed an absent/empty section
     // even when entries existed (Q3 2026 review finding #1).
     if (evidence.length === 0) {
-      lines.push(`No skill usage evidence found in memory/${date}.md (\`## Skills Used\` absent or empty).`, "");
+      lines.push(`No skill usage evidence found in memory/${targetDate}.md (\`## Skills Used\` absent or empty).`, "");
     } else {
       lines.push(
-        `${evidence.length} evidence entries found in memory/${date}.md; none classified as symptoms (no actionable observations matched classifier heuristics).`,
+        `${evidence.length} evidence entries found in memory/${targetDate}.md; none classified as symptoms (no actionable observations matched classifier heuristics).`,
         "",
       );
     }
   }
   for (const [key, r] of records) {
     const t = triage.get(key);
-    lines.push(...renderEntry(r, t && hasTriage(t) ? t : undefined));
+    lines.push(...renderEntry(r, t && hasTriage(t) ? t : undefined, targetDate));
   }
   for (const [, t] of retired) lines.push(t.raw, "");
   if (findings.length > 0) {
-    lines.push("## Structural Findings (session-modified skills)", "");
+    lines.push(STRUCTURAL_FINDINGS_HEADING, "");
     for (const f of findings) lines.push(`- ${f}`);
     lines.push("");
+  } else if (opts.carriedFindings) {
+    // U-20261214-001: this run derived no findings (the touched-skill set is
+    // recomputed from the working tree, so a re-run after the change is
+    // committed sees none) — keep what the earlier run of the same pipeline
+    // wrote instead of silently dropping it.
+    lines.push(opts.carriedFindings, "");
   }
   return lines.join("\n");
+}
+
+// ── 5. Aggregate (v1.5.0, spec 2026-12-14-skill-review-single-writer-design) ─
+export type AggregateAction = "created" | "collapsed" | "appended" | "unchanged";
+
+/**
+ * Harvest triage across every same-date block. Per field the FIRST non-empty
+ * value in file order wins; `status` takes the first value that is neither `""`
+ * nor `proposed` (falling back to `proposed`). A deterministic rule rather than
+ * a merge prompt (design §Compatibility & Migration).
+ */
+export function mergeTriage(sources: string[]): Map<string, Triage> {
+  const merged = new Map<string, Triage>();
+  for (const source of sources) {
+    for (const [key, incoming] of extractTriage(source)) {
+      const current = merged.get(key);
+      if (!current) {
+        merged.set(key, { ...incoming });
+        continue;
+      }
+      current.likely_cause = current.likely_cause !== "" ? current.likely_cause : incoming.likely_cause;
+      current.priority = current.priority !== "" ? current.priority : incoming.priority;
+      current.confidence = current.confidence !== "" ? current.confidence : incoming.confidence;
+      current.suggested_action = current.suggested_action !== "" ? current.suggested_action : incoming.suggested_action;
+      if (current.status === "" || current.status === "proposed") {
+        if (incoming.status !== "" && incoming.status !== "proposed") current.status = incoming.status;
+        else if (current.status === "") current.status = incoming.status || "proposed";
+      }
+      // `raw` is what a kept-but-no-longer-derived entry is emitted verbatim as:
+      // prefer the block that actually carries human triage.
+      if (!hasTriage(current) && hasTriage(incoming)) current.raw = incoming.raw;
+    }
+  }
+  return merged;
+}
+
+interface ReviewSegment {
+  bodyStart: number;
+  bodyEnd: number;
+  /** Start of the separator line that precedes this segment (null for the first). */
+  sepStart: number | null;
+}
+
+/**
+ * Split a review file into separator-delimited segments. Ranges index the RAW
+ * string so untouched segments are copied byte-for-byte on reconstruction.
+ * Boundaries: a segment body starts right after the previous separator line's
+ * newline and ends before the newline that precedes the next separator.
+ */
+function splitReviewSegments(content: string): ReviewSegment[] {
+  const separators: Array<{ start: number; end: number }> = [];
+  const re = /^---[ \t]*$/gm;
+  for (let match = re.exec(content); match !== null; match = re.exec(content)) {
+    separators.push({ start: match.index, end: match.index + match[0].length });
+  }
+  const segments: ReviewSegment[] = [];
+  for (let i = 0; i <= separators.length; i++) {
+    const prev = i > 0 ? separators[i - 1]! : null;
+    const bodyStart = prev ? prev.end + 1 : 0;
+    let bodyEnd: number;
+    if (i < separators.length) {
+      const start = separators[i]!.start;
+      bodyEnd = start > 0 && content[start - 1] === "\n" ? start - 1 : start;
+    } else {
+      bodyEnd = content.length;
+    }
+    segments.push({ bodyStart, bodyEnd, sepStart: prev ? prev.start : null });
+  }
+  return segments;
+}
+
+function segmentBody(content: string, segment: ReviewSegment): string {
+  if (segment.bodyEnd <= segment.bodyStart) return "";
+  return content.slice(segment.bodyStart, segment.bodyEnd);
+}
+
+/** The heading `renderMarkdown` emits for a non-empty findings list. */
+export const STRUCTURAL_FINDINGS_HEADING = "## Structural Findings (session-modified skills)";
+
+/**
+ * The `## Structural Findings (session-modified skills)` section of a rendered
+ * block, verbatim and without trailing blank lines — or null when absent.
+ * U-20261214-001: a re-run whose touched-skill set is empty (the change is
+ * already committed) must not drop what the earlier run wrote.
+ */
+export function extractStructuralFindingsSection(block: string): string | null {
+  const lines = block.split("\n");
+  const start = lines.findIndex((line) => line.replace(/\r$/, "").trim() === STRUCTURAL_FINDINGS_HEADING);
+  if (start === -1) return null;
+  const section: string[] = [lines[start]!];
+  for (let i = start + 1; i < lines.length; i++) {
+    const line = lines[i] ?? "";
+    const trimmed = line.replace(/\r$/, "").trim();
+    if (/^##\s/.test(trimmed) || trimmed === "---") break;
+    section.push(line);
+  }
+  while (section.length > 0 && (section[section.length - 1] ?? "").trim() === "") section.pop();
+  return section.join("\n");
+}
+
+/**
+ * Collapse every generated block for `date` into one, at the first block's
+ * position, leaving every other segment byte-identical (design §Aggregate
+ * algorithm). Pure: returns the content to write plus the reported action.
+ */
+export function planAggregate(
+  existing: string | null,
+  targetDate: string,
+  records: Map<string, ReviewRecord>,
+  evidence: SkillEvidence[],
+  findings: string[],
+): { content: string; action: AggregateAction; collapsed_blocks: number } {
+  const heading = `# Skill Session Review — ${targetDate}`;
+  if (existing === null || existing === "") {
+    const block = renderMarkdown(records, evidence, findings, "aggregate", null, { date: targetDate, aggregate: true });
+    return { content: block, action: "created", collapsed_blocks: 0 };
+  }
+
+  const segments = splitReviewSegments(existing);
+  const sameDate = segments.filter((segment) => {
+    const firstLine = segmentBody(existing, segment)
+      .split("\n")
+      .find((line) => line.trim() !== "");
+    return firstLine?.trim() === heading;
+  });
+
+  if (sameDate.length === 0) {
+    const block = renderMarkdown(records, evidence, findings, "aggregate", null, { date: targetDate, aggregate: true });
+    // v1.5.0: a file that already ends on a `---` separator must not get a
+    // second one — `---\n\n---\n\n#` would leave an empty segment between them.
+    const trailingLine = [...existing.split("\n")].reverse().find((line) => line.trim() !== "");
+    const separator = trailingLine?.trim() === "---" ? "\n\n" : existing.endsWith("\n") ? "\n---\n\n" : "\n\n---\n\n";
+    return { content: existing + separator + block, action: "appended", collapsed_blocks: 0 };
+  }
+
+  const triage = mergeTriage(sameDate.map((segment) => segmentBody(existing, segment)));
+  // U-20261214-001: an empty new findings list must not erase the prior block's
+  // Structural Findings section. Non-empty findings win (no duplication).
+  const carriedFindings =
+    findings.length === 0
+      ? (sameDate
+          .map((segment) => extractStructuralFindingsSection(segmentBody(existing, segment)))
+          .find((s) => s !== null) ?? null)
+      : null;
+  const block = renderMarkdown(records, evidence, findings, "aggregate", null, {
+    date: targetDate,
+    aggregate: true,
+    triage,
+    carriedFindings,
+  });
+
+  // Delete every LATER same-date segment together with the separator
+  // immediately preceding it. Descending order keeps earlier offsets valid and
+  // guarantees no two separators become adjacent.
+  let out = existing;
+  for (const segment of [...sameDate.slice(1)].reverse()) {
+    const sepStart = segment.sepStart ?? 0;
+    const removeStart = sepStart > 0 && existing[sepStart - 1] === "\n" ? sepStart - 1 : sepStart;
+    out = out.slice(0, removeStart) + out.slice(segment.bodyEnd);
+  }
+
+  // Replace the first same-date segment in place, preserving its leading blank
+  // line so the block keeps the file's `---`-then-blank-line convention.
+  const first = sameDate[0]!;
+  const lead = /^\n{1,2}/.exec(segmentBody(existing, first))?.[0] ?? "";
+  out = out.slice(0, first.bodyStart) + lead + block + out.slice(first.bodyEnd);
+
+  if (out === existing) return { content: existing, action: "unchanged", collapsed_blocks: sameDate.length };
+  return { content: out, action: "collapsed", collapsed_blocks: sameDate.length };
 }
 
 // ── Main ─────────────────────────────────────────────────────────────────────
 // v1.3.0: CLI dispatch is guarded by import.meta.main so the structural-check
 // helpers stay importable for unit tests (same pattern as lifecycle-sync-audit).
 if (import.meta.main) {
+  // v1.5.0: an aggregate authorization/date refusal is exit 2, prints one
+  // actionable line, and touches no file. `--json` still emits one object
+  // carrying the refusal (guard.why) so a machine consumer sees the reason.
+  const refuse = (why: string, guard: AggregateGuard, remedy = "check out the default branch and re-run"): never => {
+    console.error(`✗ aggregate refused (${why}) — ${remedy}`);
+    if (JSON_MODE) {
+      console.log(
+        JSON.stringify(
+          {
+            date,
+            branch: guard.branch,
+            mode: "aggregate",
+            action: "refused",
+            target_date: date,
+            collapsed_blocks: 0,
+            guard: { ok: guard.ok, branch: guard.branch, why: guard.why },
+          },
+          null,
+          2,
+        ),
+      );
+    }
+    process.exit(2);
+  };
+
+  // Read-only guard state, evaluated on every run so the JSON `guard` block is
+  // honest in report-only mode too ("would aggregation be authorized?").
+  const guard: AggregateGuard = await checkAggregateGuard();
+  if (AGGREGATE) {
+    const resolved = resolveAggregateTargetDate(DATE_ARG);
+    if (!resolved.ok) {
+      refuse(
+        `${resolved.why}:${DATE_ARG}`,
+        { ok: false, branch: guard.branch, why: `${resolved.why}:${DATE_ARG}` },
+        "pass a real calendar date (YYYY-MM-DD) or omit --date",
+      );
+    }
+    if (!guard.ok) refuse(guard.why, guard);
+  }
+
   const memoryFile = path.join(import.meta.dir, "..", "memory", `${date}.md`);
   let evidence: SkillEvidence[] = [];
   if (fs.existsSync(memoryFile)) {
@@ -583,30 +983,32 @@ if (import.meta.main) {
 
   const reviewDir = path.join(import.meta.dir, "..", "memory", "skill-review");
   const reviewFile = path.join(reviewDir, `${date}.md`);
+  // Diagnostic only in v1.5.0: aggregate keying is by date, so --branch and
+  // SKILL_SESSION_REVIEW_BRANCH no longer influence the write.
   const branch = await resolveBranch();
-  const existing = fs.existsSync(reviewFile) ? fs.readFileSync(reviewFile, "utf8") : null;
-  // Carry-forward source: this run's own (date, branch) segment, if present.
-  const priorOwnBlock = existing ? ([...existing.matchAll(reviewBlockSegmentRe(date, branch))][0]?.[0] ?? null) : null;
 
-  const markdown = renderMarkdown(records, evidence, findings, branch, priorOwnBlock);
-  if (!DRY_RUN) {
-    // A zero-observation run never stacks another block; it also never rewrites
-    // a block that already holds observations (2026-10-08 accumulated 20; the
-    // 2026-12-07 defect reached 14 in a day).
-    const dayHeading = `# Skill Session Review — ${date}`;
-    if (records.size === 0 && existing !== null && existing.includes(dayHeading)) {
-      if (!JSON_MODE)
-        console.log(`${GREEN}✓ Zero-observation run skipped — a block is already present for ${date}${RESET}`);
+  let action: AggregateAction | "refused" | null = null;
+  let collapsedBlocks = 0;
+
+  if (AGGREGATE) {
+    const existing = fs.existsSync(reviewFile) ? fs.readFileSync(reviewFile, "utf8") : null;
+    const plan = planAggregate(existing, date, records, evidence, findings);
+    action = plan.action;
+    collapsedBlocks = plan.collapsed_blocks;
+    const target = `memory/skill-review/${date}.md`;
+    if (DRY_RUN) {
+      if (!JSON_MODE) console.log(`${GREEN}✓ Review report would be ${action} (dry-run): ${target}${RESET}`);
+    } else if (action === "unchanged") {
+      // Byte-stable second run: no writeFileSync, no mkdirSync — no diff at all.
+      if (!JSON_MODE) console.log(`${GREEN}✓ Review report unchanged: ${target}${RESET}`);
     } else {
-      const { content, action } = mergeReviewBlock(existing, markdown, date, branch);
-      if (action === "unchanged") {
-        if (!JSON_MODE) console.log(`${GREEN}✓ Review report unchanged: memory/skill-review/${date}.md${RESET}`);
-      } else {
-        if (!fs.existsSync(reviewDir)) fs.mkdirSync(reviewDir, { recursive: true });
-        fs.writeFileSync(reviewFile, content, "utf8");
-        if (!JSON_MODE) console.log(`${GREEN}✓ Review report ${action}: memory/skill-review/${date}.md${RESET}`);
-      }
+      if (!fs.existsSync(reviewDir)) fs.mkdirSync(reviewDir, { recursive: true });
+      fs.writeFileSync(reviewFile, plan.content, "utf8");
+      const detail = action === "collapsed" ? ` (${collapsedBlocks} block${collapsedBlocks === 1 ? "" : "s"} → 1)` : "";
+      if (!JSON_MODE) console.log(`${GREEN}✓ Review report ${action}: ${target}${detail}${RESET}`);
     }
+  } else if (!JSON_MODE) {
+    console.log(`${CYAN}   Report-only (no write). Aggregate on the default branch with --aggregate.${RESET}`);
   }
 
   if (JSON_MODE) {
@@ -621,6 +1023,12 @@ if (import.meta.main) {
           touched_skills: touched,
           structural_findings: findings,
           dry_run: DRY_RUN,
+          // v1.5.0 additive fields; every v1.4.x key keeps its name and meaning.
+          mode: AGGREGATE ? "aggregate" : "report-only",
+          action,
+          target_date: date,
+          collapsed_blocks: collapsedBlocks,
+          guard: { ok: guard.ok, branch: guard.branch, why: guard.why || null },
         },
         null,
         2,
