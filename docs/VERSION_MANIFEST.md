@@ -60,7 +60,7 @@
 | ci-triage | 0.2.2 | active | skills/ci-triage/SKILL.md | workspace | ci failure, triage failure, audit gate failed, scaffold failed, fix the pipeline | pm |
 | decision-record | 1.2.0 | active | skills/decision-record/SKILL.md | workspace | decision record, record a gate ruling, go/no-go decision, escalation decision, record a decision | pm |
 | delegate-to-hub | 1.2.0 | active | skills/delegate-to-hub/SKILL.md | workspace | delegate to hub, delegation ticket, hub delegation, escalate to hub, file delegation, change request, change-request approval, approve scope change | pm |
-| design-foundation | 1.1.1 | active | skills/design-foundation/SKILL.md | workspace | design foundation, design principles, design guide, design tokens setup, design decision record | design-system-lead |
+| design-foundation | 1.2.0 | active | skills/design-foundation/SKILL.md | workspace | design foundation, design principles, design guide, design tokens setup, design decision record | design-system-lead |
 | desktop-app-fallback | 1.0.1 | active | skills/desktop-app-fallback/SKILL.md | workspace | desktop-app-fallback, manual QA, Desktop App | test-runner |
 | documentation-writing | 1.0.3 | active | skills/documentation-writing/SKILL.md | workspace | write documentation, create guide, draft communication, write manual, create tutorial, documentation, technical writing | pm |
 | dump-monitor | 1.0.1 | active | skills/dump-monitor/SKILL.md | workspace | dump-monitor, ListDumps, GetDump, short dump, system health | devops-admin |
@@ -149,8 +149,8 @@
 | deploy-handbook.ts | 1.1.2 | scripts/handbook/deploy-handbook.ts | child_process, fs, path |
 | deploy-readme-patch.test.ts | 1.0.2 | scripts/tests/deploy-readme-patch.test.ts | bun:test, fs, os, path |
 | design-lint.ts | 2.6.1 | scripts/design-lint.ts | fs, path |
-| detect-backport.ts | 1.0.0 | scripts/detect-backport.ts | child_process, crypto, fs, path |
-| dev-sync.ts | 1.67.1 | scripts/dev-sync.ts | bun, crypto, fs, path |
+| detect-backport.ts | 1.0.1 | scripts/detect-backport.ts | child_process, crypto, fs, path |
+| dev-sync.ts | 1.67.2 | scripts/dev-sync.ts | bun, crypto, fs, path |
 | dispatch-parallel.test.ts | 1.5.2 | scripts/tests/dispatch-parallel.test.ts | bun:test, fs, os, path |
 | dispatch-parallel.ts | 1.1.0 | scripts/co-abap/dispatch-parallel.ts | N/A |
 | dispatch-parallel.ts | 2.4.1 | scripts/dispatch-parallel.ts | fs, path |
@@ -166,7 +166,7 @@
 | generate-raci.ts | 1.2.1 | scripts/generate-raci.ts | fs, js-yaml, path |
 | generate-skill-graph.ts | 2.3.2 | scripts/generate-skill-graph.ts | child_process, fs, path, url |
 | generate-skill-lifecycle-records.ts | 1.5.0 | scripts/generate-skill-lifecycle-records.ts | fs, js-yaml, path, url |
-| generate-version-manifest.ts | 1.15.0 | scripts/generate-version-manifest.ts | bun, child_process, fs, module, path |
+| generate-version-manifest.ts | 1.16.0 | scripts/generate-version-manifest.ts | bun, child_process, fs, module, path |
 | graph-delta-log.ts | 1.1.1 | scripts/graph-delta-log.ts | child_process, fs, path, url |
 | handbook-doctor.ts | 1.1.0 | scripts/handbook/handbook-doctor.ts | fs, path |
 | handbook-mobile-drawer.test.ts | 1.2.1 | scripts/tests/handbook-mobile-drawer.test.ts | bun:test, fs, os, path |
@@ -175,7 +175,7 @@
 | harness-metrics.ts | 1.0.0 | scripts/harness-metrics.ts | child_process, fs, path |
 | install-bun.ts | 1.0.1 | scripts/co-abap/install-bun.ts | bun |
 | install-vsp.ts | 1.2.0 | scripts/co-abap/install-vsp.ts | bun, crypto, fs, path |
-| lifecycle-sync-audit.ts | 1.27.1 | scripts/lifecycle-sync-audit.ts | child_process, crypto, fs, path, process |
+| lifecycle-sync-audit.ts | 1.27.2 | scripts/lifecycle-sync-audit.ts | child_process, crypto, fs, path, process |
 | lint-instructions.ts | 1.0.0 | scripts/lint-instructions.ts | fs, path |
 | md-to-ooxml.ts | 1.2.0 | scripts/md-to-ooxml.ts | fs, path |
 | merge-gate.ts | 1.8.1 | scripts/merge-gate.ts | child_process, fs, path |
@@ -257,25 +257,25 @@
 
 | Name | File | Platform | Skill Integration |
 |------|------|----------|-------------------|
-| abap-dev | .claude/commands/abap-dev.md | claude | N/A |
-| celebrate | .claude/commands/celebrate.md | claude | N/A |
-| changelog | .claude/commands/changelog.md | claude | N/A |
-| commit-push-pr | .claude/commands/commit-push-pr.md | claude | N/A |
-| gateguard | .claude/commands/gateguard.md | claude | N/A |
-| memlog | .claude/commands/memlog.md | claude | N/A |
-| new-task | .claude/commands/new-task.md | claude | N/A |
-| post-write | .claude/commands/post-write.md | claude | N/A |
-| project-review | .claude/commands/project-review.md | claude | N/A |
-| sap-co | .claude/commands/sap-co.md | claude | N/A |
-| sap-fi | .claude/commands/sap-fi.md | claude | N/A |
-| sap-le | .claude/commands/sap-le.md | claude | N/A |
-| sap-mm | .claude/commands/sap-mm.md | claude | N/A |
-| sap-pp | .claude/commands/sap-pp.md | claude | N/A |
-| sap-sd | .claude/commands/sap-sd.md | claude | N/A |
-| security-check | .claude/commands/security-check.md | claude | N/A |
-| sync | .claude/commands/sync.md | claude | N/A |
-| transport | .claude/commands/transport.md | claude | N/A |
-| triage | .claude/commands/triage.md | claude | N/A |
+| abap-dev | .claude/commands/abap-dev.md | all | N/A |
+| celebrate | .claude/commands/celebrate.md | all | N/A |
+| changelog | .claude/commands/changelog.md | all | N/A |
+| commit-push-pr | .claude/commands/commit-push-pr.md | all | N/A |
+| gateguard | .claude/commands/gateguard.md | all | N/A |
+| memlog | .claude/commands/memlog.md | all | N/A |
+| new-task | .claude/commands/new-task.md | all | N/A |
+| post-write | .claude/commands/post-write.md | all | N/A |
+| project-review | .claude/commands/project-review.md | all | N/A |
+| sap-co | .claude/commands/sap-co.md | all | N/A |
+| sap-fi | .claude/commands/sap-fi.md | all | N/A |
+| sap-le | .claude/commands/sap-le.md | all | N/A |
+| sap-mm | .claude/commands/sap-mm.md | all | N/A |
+| sap-pp | .claude/commands/sap-pp.md | all | N/A |
+| sap-sd | .claude/commands/sap-sd.md | all | N/A |
+| security-check | .claude/commands/security-check.md | all | N/A |
+| sync | .claude/commands/sync.md | all | N/A |
+| transport | .claude/commands/transport.md | all | N/A |
+| triage | .claude/commands/triage.md | all | N/A |
 
 ---
 
@@ -283,9 +283,9 @@
 
 **Checked**: Claude (.claude/), Gemini (.gemini/), Antigravity (.agents/), Codex (.codex/ prompts mapping)
 
-- **Commands with parity (gemini mirror)**: 0 / 19
-- **Commands with codex prompts mapping**: 0 / 19
-- **Skills in all four mirrors**: 0 / 50
+- **Commands with parity (gemini mirror)**: 19 / 19
+- **Commands with codex prompts mapping**: 19 / 19
+- **Skills in all four mirrors**: 50 / 50
 - **Skills in claude+gemini only (both)**: 0 / 50 (common-template skills are parity-exempt)
 
 ---
