@@ -1,5 +1,5 @@
 {
-  "created": "2026-12-16",
+  "created": "2026-12-18",
   "variant": "co-abap",
   "l1_source": "templates/common/scripts",
   "scripts": {
@@ -104,7 +104,7 @@
       "status": "active"
     },
     "dev-sync.ts": {
-      "version": "1.67.1",
+      "version": "1.67.2",
       "status": "active"
     },
     "dispatch-parallel.ts": {
@@ -140,7 +140,7 @@
       "status": "active"
     },
     "generate-version-manifest.ts": {
-      "version": "1.15.0",
+      "version": "1.16.0",
       "status": "active"
     },
     "graph-delta-log.ts": {
@@ -536,7 +536,7 @@
       "status": "active"
     },
     "lifecycle-sync-audit.ts": {
-      "version": "1.27.1",
+      "version": "1.27.2",
       "status": "active"
     },
     "lint-instructions.ts": {
