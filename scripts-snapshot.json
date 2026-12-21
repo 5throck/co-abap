@@ -1,5 +1,5 @@
 {
-  "created": "2026-12-18",
+  "created": "2026-12-21",
   "variant": "co-abap",
   "l1_source": "templates/common/scripts",
   "scripts": {
@@ -40,7 +40,7 @@
       "status": "active"
     },
     "audit.ts": {
-      "version": "2.81.0",
+      "version": "2.82.0",
       "status": "active"
     },
     "bootstrap-stages.ts": {
@@ -88,7 +88,7 @@
       "status": "active"
     },
     "helpers/delivery-riding.ts": {
-      "version": "1.0.0",
+      "version": "1.0.1",
       "status": "active"
     },
     "helpers/skills-registry.ts": {
@@ -104,7 +104,7 @@
       "status": "active"
     },
     "dev-sync.ts": {
-      "version": "1.67.2",
+      "version": "1.67.4",
       "status": "active"
     },
     "dispatch-parallel.ts": {
@@ -136,7 +136,7 @@
       "status": "active"
     },
     "generate-skill-lifecycle-records.ts": {
-      "version": "1.5.0",
+      "version": "1.5.1",
       "status": "active"
     },
     "generate-version-manifest.ts": {
@@ -204,7 +204,7 @@
       "status": "active"
     },
     "helpers/scaffold-markers.ts": {
-      "version": "1.10.8",
+      "version": "1.11.1",
       "status": "active"
     },
     "helpers/pm-md-parser.ts": {
@@ -356,7 +356,7 @@
       "status": "active"
     },
     "lib/encoding-utils.ts": {
-      "version": "1.4.0",
+      "version": "1.6.1",
       "status": "active"
     },
     "lib/error-handling.ts": {
@@ -364,11 +364,15 @@
       "status": "active"
     },
     "lib/external-deps.ts": {
-      "version": "1.7.0",
+      "version": "1.8.0",
       "status": "active"
     },
     "lib/language-guard.ts": {
       "version": "1.1.0",
+      "status": "active"
+    },
+    "lib/ai-governance.ts": {
+      "version": "1.0.1",
       "status": "active"
     },
     "lib/fleet.ts": {
@@ -432,7 +436,7 @@
       "status": "active"
     },
     "lib/platform-skeleton-merge.ts": {
-      "version": "1.2.1",
+      "version": "1.2.2",
       "status": "active"
     },
     "lib/managed-block-parity.ts": {
@@ -472,7 +476,7 @@
       "status": "active"
     },
     "lib/upgrade-policy.ts": {
-      "version": "1.66.0",
+      "version": "1.68.1",
       "status": "active"
     },
     "lib/template-vintage.ts": {
@@ -484,7 +488,7 @@
       "status": "active"
     },
     "lib/variant-overlay-guard.ts": {
-      "version": "1.0.0",
+      "version": "1.0.1",
       "status": "active"
     },
     "lib/platform-mirror-freshness.ts": {
@@ -756,7 +760,7 @@
       "status": "active"
     },
     "validate-doc-folder.ts": {
-      "version": "1.9.0",
+      "version": "1.11.0",
       "status": "active"
     },
     "validate-docs-links.ts": {
@@ -800,7 +804,7 @@
       "status": "active"
     },
     "validate-variant-readiness.ts": {
-      "version": "2.1.0",
+      "version": "3.0.1",
       "status": "active"
     },
     "verify-agent-deliverables.ts": {
