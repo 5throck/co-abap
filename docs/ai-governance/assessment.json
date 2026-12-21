@@ -5,59 +5,237 @@
   "jurisdictions": [
     "KR"
   ],
-  "risk_tier": "low",
-  "risk_triggers": [],
+  "risk_tier": "medium",
+  "risk_triggers": [
+    "agent_tool_side_effects"
+  ],
   "updated_at": "2026-12-21",
   "legal_domains": {
     "labor_law": {
-      "status": "open",
-      "owner": ""
+      "status": "not_applicable",
+      "owner": "pm",
+      "reviewed_at": "2026-12-21",
+      "rationale": "Project workspace runs AI-assisted advisory/engineering workflows; it performs no workplace monitoring, worker evaluation, or automated employment decision."
     },
     "privacy": {
-      "status": "open",
-      "owner": ""
+      "status": "reviewed",
+      "owner": "pm",
+      "reviewed_at": "2026-12-21",
+      "evidence": [
+        {
+          "type": "path",
+          "value": "AGENTS.md"
+        },
+        {
+          "type": "path",
+          "value": "PROMOTION_CHECKLIST.md"
+        },
+        {
+          "type": "path",
+          "value": "docs/co-abap.context.md"
+        },
+        {
+          "type": "path",
+          "value": "docs/security.md"
+        },
+        {
+          "type": "path",
+          "value": "docs/standards/ai-governance-and-audit-standard.md"
+        }
+      ],
+      "rationale": "Project-scope privacy screen confirms tracked project content excludes personal data and secrets under docs/security.md sanitization policy; the project operates no deployed personal-data store or cross-border transfer pipeline. Any future personal-data processing requires re-assessment and human legal review."
     },
     "ai_basic_act": {
-      "status": "open",
-      "owner": ""
+      "status": "reviewed",
+      "owner": "pm",
+      "reviewed_at": "2026-12-21",
+      "evidence": [
+        {
+          "type": "path",
+          "value": "AGENTS.md"
+        },
+        {
+          "type": "path",
+          "value": "docs/co-abap.context.md"
+        },
+        {
+          "type": "path",
+          "value": "docs/standards/ai-governance-and-audit-standard.md"
+        },
+        {
+          "type": "path",
+          "value": "docs/standards/ai-governance/jurisdictions/KR.md"
+        }
+      ],
+      "rationale": "AI-assisted project workflow follows the workspace AI governance standard, human-oversight/PM review gates, and transparency/LLM-interaction standards; no high-impact automated decision is implemented. A high-impact deployment must re-assess and escalate to human/counsel review."
     },
     "ip_unfair_competition": {
-      "status": "open",
-      "owner": ""
+      "status": "reviewed",
+      "owner": "pm",
+      "reviewed_at": "2026-12-21",
+      "evidence": [
+        {
+          "type": "path",
+          "value": "AGENTS.md"
+        },
+        {
+          "type": "path",
+          "value": "PROMOTION_CHECKLIST.md"
+        },
+        {
+          "type": "path",
+          "value": "docs/security.md"
+        },
+        {
+          "type": "path",
+          "value": "docs/standards/ai-governance-and-audit-standard.md"
+        }
+      ],
+      "rationale": "Project deliverables and agent/skill assets are repository-licensed; no model-training or scraping pipeline is operated by this project workspace. Third-party input/output rights are verified through design/engagement review."
     },
     "network_financial": {
-      "status": "open",
-      "owner": ""
+      "status": "reviewed",
+      "owner": "pm",
+      "reviewed_at": "2026-12-21",
+      "evidence": [
+        {
+          "type": "path",
+          "value": ".claude/settings.json"
+        },
+        {
+          "type": "path",
+          "value": "AGENTS.md"
+        },
+        {
+          "type": "path",
+          "value": "docs/security.md"
+        },
+        {
+          "type": "path",
+          "value": "docs/standards/ai-governance-and-audit-standard.md"
+        }
+      ],
+      "rationale": "No financial-sector decisioning or regulated payment flow is implemented by this project workspace; external model/network access follows platform settings, secret boundaries in docs/security.md, and PR review."
     },
     "fair_trade_labeling": {
-      "status": "open",
-      "owner": ""
+      "status": "reviewed",
+      "owner": "pm",
+      "reviewed_at": "2026-12-21",
+      "evidence": [
+        {
+          "type": "path",
+          "value": "AGENTS.md"
+        },
+        {
+          "type": "path",
+          "value": "PROMOTION_CHECKLIST.md"
+        },
+        {
+          "type": "path",
+          "value": "docs/context.md"
+        },
+        {
+          "type": "path",
+          "value": "docs/standards/ai-governance-and-audit-standard.md"
+        }
+      ],
+      "rationale": "No algorithmic pricing, ranking, or ad-auction logic is executed by the project workspace; generated public content is human-reviewed before publication and disclosure/labeling obligations are checked per engagement."
     },
     "industry_specific": {
-      "status": "open",
-      "owner": ""
+      "status": "not_applicable",
+      "owner": "pm",
+      "reviewed_at": "2026-12-21",
+      "rationale": "No sector-specific regulatory approval or industry regime attaches to this project's generic AI-assisted workflow; future deployments must re-check applicable sector obligations."
     }
   },
   "it_audit_controls": {
     "data_governance": {
-      "status": "open",
-      "owner": ""
+      "status": "reviewed",
+      "owner": "pm",
+      "reviewed_at": "2026-12-21",
+      "evidence": [
+        {
+          "type": "path",
+          "value": "docs/standards/ai-governance-and-audit-standard.md"
+        },
+        {
+          "type": "path",
+          "value": "docs/security.md"
+        },
+        {
+          "type": "path",
+          "value": "docs/co-abap.context.md"
+        }
+      ],
+      "rationale": "Project-scope data-governance screen confirms tracked project content is sanitized under docs/security.md (no secrets or personal data) and project artifacts/notes remain in the repository under review. No production personal-data store, preprocessing pipeline, or model-training dataset is operated by this project workspace; a future deployed app/data store must revisit lineage, bias, de-identification, and retention controls."
     },
     "audit_logging_traceability": {
-      "status": "open",
-      "owner": ""
+      "status": "reviewed",
+      "owner": "pm",
+      "reviewed_at": "2026-12-21",
+      "evidence": [
+        {
+          "type": "path",
+          "value": "AGENTS.md"
+        },
+        {
+          "type": "path",
+          "value": "docs/standards/ai-governance-and-audit-standard.md"
+        },
+        {
+          "type": "path",
+          "value": "docs/co-abap.context.md"
+        }
+      ],
+      "rationale": "Project work is traceable through git history, PR review/CI checks, and session memory logs; agent roles, approval boundaries, and human-in-the-loop gates are defined in AGENTS.md and the AI governance standard. No production runtime or inference log store is operated here; a deployed service must add runtime prompt/model/output/tool-action logging with tamper-evident retention."
     },
     "access_control_hitl": {
-      "status": "open",
-      "owner": ""
+      "status": "reviewed",
+      "owner": "pm",
+      "reviewed_at": "2026-12-21",
+      "evidence": [
+        {
+          "type": "path",
+          "value": ".claude/settings.json"
+        },
+        {
+          "type": "path",
+          "value": "AGENTS.md"
+        },
+        {
+          "type": "path",
+          "value": "docs/security.md"
+        }
+      ],
+      "rationale": "Least privilege derives from platform permission settings, agent role boundaries, and the secret-handling policy in docs/security.md; critical changes require human approval/PR merge and PM-gateway human-in-the-loop. Project credentials are environment-managed and never committed."
     },
     "model_reliability_validation": {
-      "status": "open",
-      "owner": ""
+      "status": "reviewed",
+      "owner": "pm",
+      "reviewed_at": "2026-12-21",
+      "evidence": [
+        {
+          "type": "path",
+          "value": "docs/standards/ai-governance-and-audit-standard.md"
+        },
+        {
+          "type": "path",
+          "value": "docs/standards/llm-interaction-standard.md"
+        },
+        {
+          "type": "path",
+          "value": "docs/co-abap.context.md"
+        },
+        {
+          "type": "path",
+          "value": "AGENTS.md"
+        }
+      ],
+      "rationale": "AI-assisted project work follows the LLM interaction standard, PM/QA review gates, and the periodic AI governance audit; no production ML model is trained or served by this project workspace. A deployed model feature must add grounding/hallucination controls, evaluation tests, drift monitoring, and red-team review."
     }
   },
   "legal_review": {
     "required": false
   },
-  "notes": "Project-level AI governance & IT audit assessment. Resolve every row to reviewed (with evidence) or not_applicable (with rationale) before beta-to-stable promotion or production AI deployment. This record is a review, not legal advice."
+  "notes": "Project-scope AI governance and IT-audit assessment completed 2026-12-21 for co-abap on the delivered template standard. Every row is resolved with project-scope evidence or rationale; this is an engineering governance screen, not legal advice. Runtime or production data obligations introduced by a future deployment must re-run this assessment and escalate high-risk triggers to human/counsel review."
 }
