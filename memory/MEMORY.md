@@ -4,6 +4,7 @@
 
 | Date | Summary |
 |------|---------|
+| [2026-12-22](2026-12-22.md) | chore: upgrade template to 0.35.1 (scaffold invariants) |
 | [2026-12-21](2026-12-21.md) | chore(scripts): workspace sync (26 files) |
 | [2026-12-18](2026-12-18.md) | docs(skills): workspace sync (19 files) |
 | [2026-12-17](2026-12-17.md) | fix(hooks): dedupe settings hooks and resolve commands through project dir |
