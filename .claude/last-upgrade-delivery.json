@@ -1,20 +1,15 @@
 {
   "schemaVersion": 2,
-  "timestamp": "2026-12-21T23:23:46.084Z",
+  "timestamp": "2026-12-22T01:44:30.495Z",
   "project": "co-abap",
   "templateVersion": "0.35.1",
-  "templateSha": "10e7f6e676baba2d8a20faa883302d93abbfac31",
-  "baseSha": "20eae34fa237bed67825e7590d724d9cdee262e0",
+  "templateSha": "896be4ea3ff7af0dc30664deffcaa1083edbe122",
+  "baseSha": "254cfee7e805870ece2530502714ea8cf7983822",
   "files": [
-    ".github/workflows/ci.yml",
-    "agents/pm.md",
-    "docs/co-abap.context.md",
     "scripts/SCRIPTS.md",
-    "scripts/audit.ts",
     "scripts/dev-sync.ts",
-    "scripts/helpers/scaffold-markers.ts",
-    "scripts/lib/ai-governance.ts",
-    "scripts/validate-templates.ts",
+    "scripts/generate-skill-lifecycle-records.ts",
+    "scripts/skill-session-review.ts",
     "template-version.txt"
   ],
   "baselines": {
@@ -103,15 +98,25 @@
       "templateVersion": "0.35.1",
       "blob": "9faba3c5bb16197509b7b11ea72ae249c7405a85"
     },
+    "scripts/dev-sync.ts": {
+      "hash": "e51e64807ca1ceeb7b8472eaf58a01f9249a3c15d585e6f241833d38d01a8e16",
+      "templateVersion": "0.35.1",
+      "blob": "c09bc97008c2185b7fc41a0a3d815a29549709ac"
+    },
+    "scripts/generate-skill-lifecycle-records.ts": {
+      "hash": "fd08e30fbf5815ce39a6b30b49d4fd64f0394be20a7d4ca16ea0a8a4c65f1740",
+      "templateVersion": "0.35.1",
+      "blob": "79503494050eb23614301f675a559325903b65fa"
+    },
+    "scripts/skill-session-review.ts": {
+      "hash": "c0b2156914539a66dde882740eae3c79f1730ce1d856428864b4b80ef9b0c801",
+      "templateVersion": "0.35.1",
+      "blob": "6557adaf7f79e7a70a2a1ba3d797cd8fe7c2d15d"
+    },
     "scripts/audit.ts": {
       "hash": "ffa2b189170825f4a9f2af0b1b0e0170c4e254907cb08486d6a57f029904e2f1",
       "templateVersion": "0.35.1",
       "blob": "892588daaae33469ceecd7f0bb45c2fece12872e"
-    },
-    "scripts/dev-sync.ts": {
-      "hash": "ed3c10e5be73baeaa07fa8db4f5f3f9d8049a048450610ce9b4facaba4fb05d4",
-      "templateVersion": "0.35.1",
-      "blob": "c90de2b27211cea8f9aee9f2050e779fc04987de"
     },
     "scripts/helpers/scaffold-markers.ts": {
       "hash": "2c1c6b53f3e81c817c52dfde031ec8d4c904673f8ee56c8afcff9daa3c921cd4",
@@ -152,11 +157,6 @@
       "hash": "e33fda45be9a63d1e7eb3df6c59823abdebf7602d251de061070c7c8fbafd9a1",
       "templateVersion": "0.35.1",
       "blob": "3d7d94c57f4aae9e7ada7aca855d1c3724e925f1"
-    },
-    "scripts/generate-skill-lifecycle-records.ts": {
-      "hash": "493054a8b67b881a470763bb11de9ffe776c342a589f98f271c704728e9a9df9",
-      "templateVersion": "0.35.1",
-      "blob": "7854477d26f9db66db12646670840ac8b8d77e29"
     },
     "scripts/helpers/delivery-riding.ts": {
       "hash": "79149fbb5cc256508884c4816bd4ce44f6d6dd2b760e2b2a522dbb17368864eb",
@@ -292,11 +292,6 @@
       "hash": "18460bc800f421dcf565ae634fcc3a2706ec1a137e2a1ba7493cdde195918f04",
       "templateVersion": "0.34.0",
       "blob": "a6aac868e077897f60470ac843cf18e8eaaa9f4b"
-    },
-    "scripts/skill-session-review.ts": {
-      "hash": "86b564a8fd63048f92ac145497232d7c4afd7216f2af1ac46dfd3aae7cbe9cb8",
-      "templateVersion": "0.34.0",
-      "blob": "f03d983a394f80a8d09c0e60d653e548ec8eee90"
     },
     "scripts/sync-skills.ts": {
       "hash": "b428f86c0df2a641251f8cbb37f069247ff0d10873c4981f3c726112b5a072ab",
@@ -3344,14 +3339,6 @@
       "path": "agents/pm.md",
       "policy": "MERGE_MANAGED",
       "pass": "MERGE",
-      "verdict": "TEMPLATE_DELTA",
-      "detail": "template-authoritative managed block restamped (template wins): WORKSPACE-MANAGED:PM agent body. Content outside this block is preserved during project upgrades. — project block diverged from the template and was restamped (333 line(s) → 333 line(s))",
-      "severity": "INFO"
-    },
-    {
-      "path": "agents/pm.md",
-      "policy": "MERGE_MANAGED",
-      "pass": "MERGE",
       "verdict": "STUB_RESOLVED_IN_SYNC",
       "detail": "composed-body canonical: post-merge body equals the composed extends-target body (\"../../common/agents/pm.md\") — the stub path resolves to one canonical body",
       "severity": "INFO"
@@ -3363,14 +3350,6 @@
       "verdict": "MERGE",
       "detail": "managed-zone merge delivered (non-destructive union/insert)",
       "severity": "INFO"
-    },
-    {
-      "path": ".github/workflows/ci.yml",
-      "policy": "MERGE_MANAGED",
-      "pass": "MERGE",
-      "verdict": "MERGE",
-      "detail": "ci.yml merge delivered — template-owned jobs authoritative, PROJECT-JOBS region preserved — MERGE_DROP: 1 project-authored line(s) dropped outside the project region (absent from the merged text, the template and every template revision) — review the diff and port or restore",
-      "severity": "WARN"
     },
     {
       "path": "AGENTS.md",
@@ -3688,14 +3667,6 @@
       "path": "docs/co-abap.context.md",
       "policy": "MERGE_MANAGED",
       "pass": "DOCS_MERGE",
-      "verdict": "TEMPLATE_DELTA",
-      "detail": "template-authoritative managed block restamped (template wins): VARIANT-INJECT:active | deprecated | experimental — project block diverged from the template and was restamped (545 line(s) → 555 line(s))",
-      "severity": "INFO"
-    },
-    {
-      "path": "docs/co-abap.context.md",
-      "policy": "MERGE_MANAGED",
-      "pass": "DOCS_MERGE",
       "verdict": "MERGE",
       "detail": "managed-zone merge delivered (non-destructive union/insert)",
       "severity": "INFO"
@@ -3730,28 +3701,15 @@
       "severity": "INFO"
     },
     {
-      "path": "scripts/audit.ts",
-      "policy": "SYNC",
-      "pass": "SYNC_IF_NEWER: scripts/",
-      "verdict": "ADOPT",
-      "detail": "2.82.0 → 2.83.0 — version-gated delivery over the delivered baseline",
-      "baseline": {
-        "hash": "62d739d952a895b67bca23148ce0a24c0c132ee6c6d523910b7095c0e9f03e9d",
-        "templateVersion": "0.35.1",
-        "blob": "22cff824cc89de74401d778c88f6877e4d898a5f"
-      },
-      "severity": "INFO"
-    },
-    {
       "path": "scripts/dev-sync.ts",
       "policy": "SYNC",
       "pass": "SYNC_IF_NEWER: scripts/",
       "verdict": "ADOPT",
-      "detail": "1.67.4 → 1.67.5 — version-gated delivery over the delivered baseline",
+      "detail": "1.67.5 → 1.67.6 — version-gated delivery over the delivered baseline",
       "baseline": {
-        "hash": "6d75374bb1fc2d4ca4c62aca4353648f8be21f00db85e77c928c3bb7a98420ea",
+        "hash": "ed3c10e5be73baeaa07fa8db4f5f3f9d8049a048450610ce9b4facaba4fb05d4",
         "templateVersion": "0.35.1",
-        "blob": "f0019f95291a9401c0f0608d6eeb84553a6dc36e"
+        "blob": "c90de2b27211cea8f9aee9f2050e779fc04987de"
       },
       "severity": "INFO"
     },
@@ -3777,41 +3735,28 @@
       "severity": "WARN"
     },
     {
-      "path": "scripts/helpers/scaffold-markers.ts",
+      "path": "scripts/generate-skill-lifecycle-records.ts",
       "policy": "SYNC",
       "pass": "SYNC_IF_NEWER: scripts/",
       "verdict": "ADOPT",
-      "detail": "1.11.1 → 1.12.0 — version-gated delivery over the delivered baseline",
+      "detail": "1.5.1 → 1.5.2 — version-gated delivery over the delivered baseline",
       "baseline": {
-        "hash": "057836d52d175ff8cbf6430eb8263bfd7ca4830fcbc0455d67b9ca3c044468f6",
+        "hash": "493054a8b67b881a470763bb11de9ffe776c342a589f98f271c704728e9a9df9",
         "templateVersion": "0.35.1",
-        "blob": "3b485f60cbc677e22f05461d45d1b57a2ac307b9"
+        "blob": "7854477d26f9db66db12646670840ac8b8d77e29"
       },
       "severity": "INFO"
     },
     {
-      "path": "scripts/lib/ai-governance.ts",
+      "path": "scripts/skill-session-review.ts",
       "policy": "SYNC",
       "pass": "SYNC_IF_NEWER: scripts/",
       "verdict": "ADOPT",
-      "detail": "1.0.1 → 1.0.2 — version-gated delivery over the delivered baseline",
+      "detail": "1.5.1 → 1.5.2 — version-gated delivery over the delivered baseline",
       "baseline": {
-        "hash": "0de02f76de57b1050d2398729bc2bcb720af3b70dc2aceddffa0030239b3c71d",
-        "templateVersion": "0.35.1",
-        "blob": "cb3acddf50eb10864c8aa4512ff2cedb9fb89038"
-      },
-      "severity": "INFO"
-    },
-    {
-      "path": "scripts/validate-templates.ts",
-      "policy": "SYNC",
-      "pass": "SYNC_IF_NEWER: scripts/",
-      "verdict": "ADOPT",
-      "detail": "1.96.0 → 1.97.0 — version-gated delivery over the delivered baseline",
-      "baseline": {
-        "hash": "4e12696f7eeedbbfe1100ac5ac3794c3489ce8a33d93bc6c907974c784c65ee7",
+        "hash": "86b564a8fd63048f92ac145497232d7c4afd7216f2af1ac46dfd3aae7cbe9cb8",
         "templateVersion": "0.34.0",
-        "blob": "32217af89991664713146afd79bbc17c45bdb36b"
+        "blob": "f03d983a394f80a8d09c0e60d653e548ec8eee90"
       },
       "severity": "INFO"
     },
