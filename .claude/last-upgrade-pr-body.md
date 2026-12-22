@@ -4,15 +4,15 @@ Auto-composed from `.claude/last-upgrade-delivery.json` at delivery time — thi
 
 - Variant: co-abap
 - Template: 0.35.1 → 0.35.1
-- Delivered: 5 file(s) at 2026-12-22T01:44:30.616Z
+- Delivered: 8 file(s) at 2026-12-22T08:27:28.830Z
 
 ### Delivery footprint
 
-- scripts/ — 4 file(s)
-- (root) — 1 file(s)
+- docs/ — 5 file(s)
+- (root) — 3 file(s)
 
 ### Decisions
 
-- INFO: 162 / WARN: 189 / ERROR: 0
+- INFO: 173 / WARN: 195 / ERROR: 0
 
 _Full inventory: `.claude/last-upgrade-delivery.json` (dev-sync Step 3.9 auto-E5 diff attribution; ERROR dispositions block auto-E5 until resolved)._
