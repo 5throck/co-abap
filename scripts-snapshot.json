@@ -1,5 +1,5 @@
 {
-  "created": "2026-12-21",
+  "created": "2026-12-22",
   "variant": "co-abap",
   "l1_source": "templates/common/scripts",
   "scripts": {
@@ -104,7 +104,7 @@
       "status": "active"
     },
     "dev-sync.ts": {
-      "version": "1.67.5",
+      "version": "1.67.6",
       "status": "active"
     },
     "dispatch-parallel.ts": {
@@ -136,7 +136,7 @@
       "status": "active"
     },
     "generate-skill-lifecycle-records.ts": {
-      "version": "1.5.1",
+      "version": "1.5.2",
       "status": "active"
     },
     "generate-version-manifest.ts": {
@@ -600,7 +600,7 @@
       "status": "active"
     },
     "skill-session-review.ts": {
-      "version": "1.5.1",
+      "version": "1.5.2",
       "status": "active"
     },
     "sync-md.ts": {
