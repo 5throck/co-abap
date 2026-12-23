@@ -1,11 +1,15 @@
 {
   "schemaVersion": 2,
-  "timestamp": "2026-12-22T22:03:31.097Z",
+  "timestamp": "2026-12-23T00:15:50.101Z",
   "project": "co-abap",
   "templateVersion": "0.35.1",
-  "templateSha": "effd9f8b535340b0dc2e947db2428812ef45996c",
-  "baseSha": "54f367010fdb24c0ccd49e0271a31e242660595d",
+  "templateSha": "e82c7b06d1e2fe3e51230326023d3a48db77bcf8",
+  "baseSha": "64fb957cb3d10f804635a353e1fa668d58e8d80c",
   "files": [
+    ".github/workflows/auto-merge.yml",
+    "scripts/SCRIPTS.md",
+    "scripts/lib/auth.ts",
+    "scripts/lib/ssrf.ts",
     "template-version.txt"
   ],
   "baselines": {
@@ -38,6 +42,11 @@
       "hash": "ed3a172c5348de67c5420c7b480b6eb037aea86a9ed0bacabc3f88ae73891ac3",
       "templateVersion": "0.35.1",
       "blob": "2867262aca9a54f9468f8efc25430931960e32b6"
+    },
+    ".github/workflows/auto-merge.yml": {
+      "hash": "b6b6593e8b8f3d0e0ff2a96ca8c0947ab4103eec1bd11f5ebfcbc4d0791f9d77",
+      "templateVersion": "0.35.1",
+      "blob": "b61de706902fdf0fe9170819c70cd11d7dc0507b"
     },
     ".gitignore": {
       "hash": "4cd491502d07d018438b8b4904ec51589a764a3936a25dfba2236058370bb919",
@@ -93,6 +102,16 @@
       "hash": "f9ea13c1a5e458fc4db88f227da9982fa889f342a11be3d8a77cc5282d3d97e1",
       "templateVersion": "0.35.1",
       "blob": "9faba3c5bb16197509b7b11ea72ae249c7405a85"
+    },
+    "scripts/lib/auth.ts": {
+      "hash": "7330358559123f33d00a3d2df2b30ed70fe09aae95b254a61b723ad08ec59175",
+      "templateVersion": "0.35.1",
+      "blob": "e9d5f56fe07b3c9f5c479e0e990802743b566e4f"
+    },
+    "scripts/lib/ssrf.ts": {
+      "hash": "41b1f85fd60cd9e283198182c2416a767585b6f5634d5cb50575ca34fa83b1a5",
+      "templateVersion": "0.35.1",
+      "blob": "29e4c493314281aa7ac6d2b45dad4ea92955966a"
     },
     "docs/governance/agents/execution-plan-templates.md": {
       "hash": "f24871bfe720e0344264d0a9248dd7e5e0ef616642679ac70740026ddb28e6bb",
@@ -984,11 +1003,6 @@
       "templateVersion": "0.31.0",
       "blob": "f7aed8fbaa57f1928b25d36c67d0b945839a1e7d"
     },
-    "scripts/lib/ssrf.ts": {
-      "hash": "d3cada552b76110f6a5271aed60d729eb134f8c72056f805feb54ea701169ccd",
-      "templateVersion": "0.31.0",
-      "blob": "5b520f3e978ee17ba65aae911d64c4f5300060cb"
-    },
     "scripts/validate-md-language.ts": {
       "hash": "3b8e7c7683af37268ab7e6c74a644d3aab3a520340af0c1a0fc6168fe94386a4",
       "templateVersion": "0.31.0",
@@ -1460,12 +1474,6 @@
       "templateVersion": "0.30.0",
       "provenance": "vintage",
       "blob": "3719ca88fce39f10f1eb408792bdc56dbbf14186"
-    },
-    "scripts/lib/auth.ts": {
-      "hash": "5a56ac6dd6c85d0e9f6751657cca5cb91dd97b361d341a3c111c38b8dfe12722",
-      "templateVersion": "0.30.0",
-      "provenance": "vintage",
-      "blob": "4f02d3b2beb12f109b4f12a4a85d0a3c01746f06"
     },
     "scripts/lib/context-md-schema.ts": {
       "hash": "5720d2ff01765c5b69efe095df96f1fe07663c4771d4db7f1f904027f1b2984e",
@@ -2138,12 +2146,6 @@
       "templateVersion": "0.34.0",
       "provenance": "parity",
       "blob": "d3337f186c71b57e4c3fc6bf2239025aee4c5a4a"
-    },
-    ".github/workflows/auto-merge.yml": {
-      "hash": "669a455ffb2c33a87209fc0ec448c15775c34dd0992013381428008f97a4d997",
-      "templateVersion": "0.34.0",
-      "provenance": "parity",
-      "blob": "c3179010aed63acc19eca93e7e85819b913d8935"
     }
   },
   "decisions": [
@@ -3718,6 +3720,33 @@
       "severity": "WARN"
     },
     {
+      "path": "scripts/lib/auth.ts",
+      "policy": "SYNC",
+      "pass": "SYNC_IF_NEWER: scripts/",
+      "verdict": "ADOPT",
+      "detail": "1.0.0 → 1.1.0 — version-gated delivery over the delivered baseline",
+      "baseline": {
+        "hash": "5a56ac6dd6c85d0e9f6751657cca5cb91dd97b361d341a3c111c38b8dfe12722",
+        "templateVersion": "0.30.0",
+        "provenance": "vintage",
+        "blob": "4f02d3b2beb12f109b4f12a4a85d0a3c01746f06"
+      },
+      "severity": "INFO"
+    },
+    {
+      "path": "scripts/lib/ssrf.ts",
+      "policy": "SYNC",
+      "pass": "SYNC_IF_NEWER: scripts/",
+      "verdict": "ADOPT",
+      "detail": "1.2.0 → 1.3.0 — version-gated delivery over the delivered baseline",
+      "baseline": {
+        "hash": "d3cada552b76110f6a5271aed60d729eb134f8c72056f805feb54ea701169ccd",
+        "templateVersion": "0.31.0",
+        "blob": "5b520f3e978ee17ba65aae911d64c4f5300060cb"
+      },
+      "severity": "INFO"
+    },
+    {
       "path": "scripts/co-abap/atc-rulepack.json",
       "policy": "SYNC",
       "pass": "SYNC_IF_NEWER: scripts/",
@@ -4820,6 +4849,20 @@
       "pass": "TEMPLATE TREE SYNC",
       "verdict": "SEED_SKIP",
       "detail": "project workspace file exists — seed-only claim withheld (never overwritten, never pruned)",
+      "severity": "INFO"
+    },
+    {
+      "path": ".github/workflows/auto-merge.yml",
+      "policy": "SYNC",
+      "pass": "TEMPLATE TREE SYNC",
+      "verdict": "ADOPT",
+      "detail": "(content changed) — version-gated delivery over the delivered baseline",
+      "baseline": {
+        "hash": "669a455ffb2c33a87209fc0ec448c15775c34dd0992013381428008f97a4d997",
+        "templateVersion": "0.34.0",
+        "provenance": "parity",
+        "blob": "c3179010aed63acc19eca93e7e85819b913d8935"
+      },
       "severity": "INFO"
     },
     {
