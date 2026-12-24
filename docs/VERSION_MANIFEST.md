@@ -120,7 +120,7 @@
 | apply-handbook-theme.test.ts | 1.1.0 | scripts/tests/apply-handbook-theme.test.ts | bun:test, child_process, fs, os, path |
 | apply-handbook-theme.ts | 1.3.0 | scripts/handbook/apply-handbook-theme.ts | fs, path |
 | archive-memory.ts | 1.3.0 | scripts/archive-memory.ts | fs, path |
-| audit.ts | 2.83.0 | scripts/audit.ts | bun, child_process, crypto, fs, os, path, url |
+| audit.ts | 2.84.0 | scripts/audit.ts | bun, child_process, crypto, fs, os, path, url |
 | battery.ts | 1.2.0 | scripts/battery.ts | crypto, fs, path |
 | bootstrap-stages.ts | 1.1.1 | scripts/bootstrap-stages.ts | fs, js-yaml, path |
 | build-search-index.ts | 1.0.0 | scripts/handbook/build-search-index.ts | fs, path |
@@ -149,7 +149,7 @@
 | deploy-handbook.ts | 1.1.2 | scripts/handbook/deploy-handbook.ts | child_process, fs, path |
 | deploy-readme-patch.test.ts | 1.0.2 | scripts/tests/deploy-readme-patch.test.ts | bun:test, fs, os, path |
 | design-lint.ts | 2.6.1 | scripts/design-lint.ts | fs, path |
-| detect-backport.ts | 1.0.1 | scripts/detect-backport.ts | child_process, crypto, fs, path |
+| detect-backport.ts | 1.1.0 | scripts/detect-backport.ts | child_process, crypto, fs, path |
 | dev-sync.ts | 1.67.6 | scripts/dev-sync.ts | bun, crypto, fs, path |
 | dispatch-parallel.test.ts | 1.5.2 | scripts/tests/dispatch-parallel.test.ts | bun:test, fs, os, path |
 | dispatch-parallel.ts | 1.1.0 | scripts/co-abap/dispatch-parallel.ts | N/A |
@@ -182,7 +182,7 @@
 | migrate-quality-gates.ts | 1.1.3 | scripts/migrate-quality-gates.ts | fs, js-yaml, path |
 | migrate-sidebar-drawer.ts | 1.0.0 | scripts/handbook/migrate-sidebar-drawer.ts | fs, path |
 | nav-utils.ts | 1.0.1 | scripts/handbook/nav-utils.ts | fs, path |
-| new-requirement.ts | 1.2.0 | scripts/co-abap/new-requirement.ts | fs, path |
+| new-requirement.ts | 1.2.1 | scripts/co-abap/new-requirement.ts | fs, path |
 | normalize-registry-provenance.ts | 1.2.2 | scripts/normalize-registry-provenance.ts | fs, path |
 | orca-dispatch.ts | 2.1.1 | scripts/orca-dispatch.ts | fs, os, path |
 | qa-gate.ts | 1.3.0 | scripts/qa-gate.ts | bun, crypto |
@@ -215,19 +215,19 @@
 | sync-skill-status.ts | 1.1.0 | scripts/sync-skill-status.ts | child_process, fs, path, process |
 | sync-skills.ts | 1.12.0 | scripts/sync-skills.ts | fs, path |
 | team-builder.ts | 1.5.0 | scripts/team-builder.ts | fs, path |
-| test-runner.ts | 1.26.2 | scripts/test-runner.ts | fs, os, path |
+| test-runner.ts | 1.26.4 | scripts/test-runner.ts | fs, os, path |
 | toolchain-check.ts | 2.3.0 | scripts/toolchain-check.ts | fs, path |
 | translate-readme.ts | 1.0.0 | scripts/translate-readme.ts | bun, crypto, fs, path, url |
 | typecheck.ts | 1.2.0 | scripts/typecheck.ts | fs, path |
 | update-footers.ts | 1.1.1 | scripts/handbook/update-footers.ts | fs, path |
-| validate-abap-platform-parity.ts | 1.2.0 | scripts/validate-abap-platform-parity.ts | crypto, fs, path, url |
+| validate-abap-platform-parity.ts | 1.2.1 | scripts/validate-abap-platform-parity.ts | crypto, fs, path, url |
 | validate-agents.ts | 1.4.2 | scripts/validate-agents.ts | fs, path, process |
 | validate-decisions.ts | 1.5.0 | scripts/validate-decisions.ts | child_process, fs, js-yaml, path, process |
 | validate-doc-folder.ts | 1.11.0 | scripts/validate-doc-folder.ts | fs, path |
 | validate-docs-links.test.ts | 1.0.0 | scripts/tests/validate-docs-links.test.ts | bun:test, fs, os, path |
 | validate-docs-links.ts | 1.6.2 | scripts/validate-docs-links.ts | fs, path |
 | validate-handbook.ts | 1.1.0 | scripts/handbook/validate-handbook.ts | child_process, path |
-| validate-md-language.ts | 1.17.0 | scripts/validate-md-language.ts | child_process, fs, path |
+| validate-md-language.ts | 1.18.0 | scripts/validate-md-language.ts | child_process, fs, path |
 | validate-model-registry.ts | 2.5.2 | scripts/validate-model-registry.ts | fs, path, url |
 | validate-nav.ts | 1.0.0 | scripts/handbook/validate-nav.ts | N/A |
 | validate-platform-parity.test.ts | 1.0.0 | scripts/tests/validate-platform-parity.test.ts | bun:test, fs, os, path |
@@ -238,8 +238,8 @@
 | validate-raci.ts | 1.2.1 | scripts/validate-raci.ts | fs, js-yaml, path |
 | validate-skills.ts | 1.5.2 | scripts/validate-skills.ts | fs, path, process |
 | validate-surface-registry.ts | 1.1.2 | scripts/validate-surface-registry.ts | fs, path |
-| validate-templates.ts | 1.97.0 | scripts/validate-templates.ts | child_process, crypto, fs, js-yaml, path, url |
-| validate-variant-readiness.ts | 3.0.1 | scripts/validate-variant-readiness.ts | child_process, fs, path |
+| validate-templates.ts | 1.99.0 | scripts/validate-templates.ts | child_process, crypto, fs, js-yaml, path, url |
+| validate-variant-readiness.ts | 3.1.0 | scripts/validate-variant-readiness.ts | child_process, fs, path |
 | verify-agent-deliverables.ts | 1.0.1 | scripts/verify-agent-deliverables.ts | fs |
 | verify-memory.ts | 1.5.0 | scripts/verify-memory.ts | fs, path |
 | verify-platform-lifecycle.ts | 1.6.2 | scripts/verify-platform-lifecycle.ts | fs, path |

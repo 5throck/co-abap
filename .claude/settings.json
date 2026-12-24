@@ -318,5 +318,9 @@
   "attribution": {
     "commit": "",
     "pr": ""
-  }
+  },
+  "enabledMcpjsonServers": [
+    "abap",
+    "trail"
+  ]
 }

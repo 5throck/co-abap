@@ -1,7 +1,11 @@
 #!/usr/bin/env bun
 /**
  * Template Lifecycle Validation Script
- * @version 1.97.0
+ * @version 1.99.0
+ * v1.99.0 (2026-12-23, design docs/designs/2026-12-23-co-newbiz-variant-template-design.md §9.2): a template variant.json carrying template_role fails.
+ * v1.98.0 (2026-12-23, design docs/designs/2026-12-23-variant-upgrade-tool-defects-design.md):
+ *          RDG-01 warns (never fails) when a recorded readiness report's
+ *          templateHash no longer matches the template content.
  * v1.97.0 (2026-12-22, design docs/designs/2026-12-22-scaffold-variant-context-invariants-design.md):
  *          three scaffold/context invariants — (1) scaffold-variant-json-retention
  *          (new-project never removes variant.json from its cleanup/workspace-only
@@ -909,6 +913,7 @@ import {
   newProjectVariantJsonRetentionIssues,
 } from "./helpers/scaffold-markers.ts";
 import { evaluateReadinessGate, READINESS_AMENDMENT_DATE } from "./validate-variant-readiness.ts";
+import { templateContentHash } from "./lib/template-hash.ts";
 
 interface VariantManifest {
   name: string;
@@ -1656,6 +1661,17 @@ function checkVariantManifests(): Map<string, VariantManifest> {
           ccOk = false;
         }
         if (ccOk) pass(`templates/${dir}/variant.json country_config declaration OK (ADR-0091 R3)`);
+      }
+
+      // template_role is a project-side build-time field (design
+      // 2026-12-23-co-newbiz-variant-template §9.2) and never ships in a template.
+      if ("template_role" in raw) {
+        fail(
+          dir,
+          "variant-json",
+          `templates/${dir}/variant.json carries 'template_role' — a project-side field`,
+          `Remove template_role from the template's variant.json`,
+        );
       }
 
       // B-05 (U-20261028-014): variant.json `designLint` block shape check —
@@ -8581,6 +8597,14 @@ function checkStableReadinessReport(variant: string): void {
         verdict?: string;
         criteria?: Array<{ id?: unknown; status?: unknown }>;
       };
+      const recordedHash = (parsed as { templateHash?: unknown }).templateHash;
+      if (typeof recordedHash === "string" && recordedHash !== templateContentHash(join(TEMPLATES_DIR, variant))) {
+        warn(
+          variant,
+          "stale-readiness-report",
+          `RDG-01: templates/${variant} changed since docs/lifecycle/readiness/${variant}.json was recorded — re-record: bun scripts/validate-variant-readiness.ts --variant ${variant} --readiness --record`,
+        );
+      }
       if (parsed.counts && typeof parsed.counts.fail === "number" && typeof parsed.generatedAt === "string") {
         // Criteria ids are passed to the gate so a failure names R12 (or any other
         // row) instead of only a count — v2.1.0 of validate-variant-readiness.ts.

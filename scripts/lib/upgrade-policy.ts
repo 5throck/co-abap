@@ -1,4 +1,7 @@
-// @version 1.68.1
+// @version 1.71.0
+// v1.71.0 (design 2026-12-23-co-newbiz-variant-template §9.2): templateSourceError — a variant.json that cannot say reliably whether the project is a template source is an error, never silently 'not a source'.
+// v1.70.0 (2026-12-23, design docs/designs/2026-12-23-co-newbiz-variant-template-design.md §4/§9): resolveClaim consults lib/variant-delivery.ts first (scaffold-only / add-if-missing classes per variant; empty table = no change); deliveryClassFor, isScaffoldOnly, isScaffoldOnlyDir and isTemplateSourceProject added; claimAllowsScriptDelivery also refuses ADD_IF_MISSING scripts.
+// v1.69.0 (2026-12-23, design docs/designs/2026-12-23-variant-upgrade-tool-defects-design.md): LOCAL_PATCH_MARKER_RE matches real markers only; claimAllowsScriptDelivery added.
 // v1.68.0 (2026-12-19, design docs/designs/2026-12-19-ai-governance-and-audit-design.md): docs/ai-governance/assessment.template.json and docs/ai-governance/assessment.json are TEMPLATE_ONLY (template-scope assessment evidence is never synced into projects); projects receive their assessment only from the AI GOVERNANCE SEED step rendering assessment.template.json (never overwritten).
 // v1.67.0 (2026-12-13, design docs/designs/2026-12-13-co-security-artex-template-seed-design.md §5.3): resolveClaim adds the services/** branch — PROJECT_STATE / "(project-owned service skeleton)", beside the procedures/region-profiles seed branches and above the generic top-dir fall-through. The scaffold delivers the ARTEX consumer starter; an upgrade never seeds, overwrites or backports a services/** file. No existing claim changed.
 // v1.66.0 (2026-12-09, U-006/U-007 — design
@@ -551,6 +554,7 @@ import { join } from "node:path";
 // delivery set is unchanged and no @l2-propagate marker is introduced (the
 // local-patch-scan v1.0.1 lesson, U-20261012-001).
 import { LOCAL_PATCH_RE } from "../helpers/local-patch-scan.ts";
+import { type DeliveryClass, VARIANT_DELIVERY, type VariantDeliveryTable } from "./variant-delivery.ts";
 
 /** Delivery policies. `SYNC` is the default fallback (deliver with conflict warning). */
 export type UpgradePolicy =
@@ -907,14 +911,103 @@ function underDir(rel: string, dir: string): boolean {
   return rel === dir || rel.startsWith(`${dir}/`);
 }
 
+// ── Variant-scoped delivery classes (design 2026-12-23-co-newbiz-variant-template §4) ────────
+
+/** Pass id of a path that a variant declares scaffold-only. */
+export const SCAFFOLD_ONLY_PASS = "(project-owned application)";
+
+function normalizeRel(relPath: string): string {
+  return relPath.replace(/\\/g, "/").replace(/^\.\//, "");
+}
+
+/** The declared class of a path: the exact file entry, else the deepest directory entry. */
+export function deliveryClassFor(
+  relPath: string,
+  variant: string,
+  delivery: VariantDeliveryTable = VARIANT_DELIVERY,
+): DeliveryClass | null {
+  if (!variant || !Object.hasOwn(delivery, variant)) return null;
+  const entries = delivery[variant]!;
+  const rel = normalizeRel(relPath);
+  if (Object.hasOwn(entries, rel)) return entries[rel]!;
+  const parts = rel.split("/");
+  for (let i = parts.length - 1; i > 0; i--) {
+    const dir = `${parts.slice(0, i).join("/")}/`;
+    if (Object.hasOwn(entries, dir)) return entries[dir]!;
+  }
+  return null;
+}
+
+/** True when the variant declares this path scaffold-only: never delivered, never pruned. */
+export function isScaffoldOnly(relPath: string, variant: string, delivery?: VariantDeliveryTable): boolean {
+  return deliveryClassFor(relPath, variant, delivery) === "scaffold-only";
+}
+
+/** True when everything under a directory is scaffold-only (no entry inside says otherwise). */
+export function isScaffoldOnlyDir(
+  dirPath: string,
+  variant: string,
+  delivery: VariantDeliveryTable = VARIANT_DELIVERY,
+): boolean {
+  const dir = `${normalizeRel(dirPath).replace(/\/+$/, "")}/`;
+  if (deliveryClassFor(`${dir}_`, variant, delivery) !== "scaffold-only") return false;
+  return Object.entries(delivery[variant]!).every(([key, cls]) => !key.startsWith(dir) || cls === "scaffold-only");
+}
+
+/**
+ * Why a project's variant.json text cannot be trusted to decide the template-source
+ * role for `variant`, or null when it can. Callers abort on a message: ignoring it
+ * would treat a source project as an ordinary upgrade target.
+ */
+export function templateSourceError(variantJsonText: string, variant: string): string | null {
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(variantJsonText.replace(/^\uFEFF/, ""));
+  } catch {
+    return "variant.json is not valid JSON";
+  }
+  if (typeof parsed !== "object" || parsed === null || Array.isArray(parsed))
+    return "variant.json is not a JSON object";
+  const vj = parsed as { name?: unknown; template_role?: unknown };
+  if (vj.template_role === undefined) return null;
+  if (vj.template_role !== "source")
+    return `variant.json template_role must be "source" (found ${JSON.stringify(vj.template_role)})`;
+  if (vj.name !== variant)
+    return `variant.json has template_role "source" but its name ${JSON.stringify(vj.name ?? null)} is not the detected variant '${variant}'`;
+  return null;
+}
+
+/**
+ * True while a project is the source of a template that is still being built
+ * (design §9.2): its variant.json carries `template_role: "source"` and names the
+ * variant. The upgrade then stays common-only. The field is temporary — the source
+ * removes it when the template is finished and is an ordinary target afterwards.
+ */
+export function isTemplateSourceProject(variantJson: unknown, variant: string): boolean {
+  if (typeof variantJson !== "object" || variantJson === null) return false;
+  const vj = variantJson as { name?: unknown; template_role?: unknown };
+  return variant !== "" && vj.template_role === "source" && vj.name === variant;
+}
+
 /**
  * Resolve the upgrade claim for a project-relative path (forward slashes, no leading './').
- * `variant` enables the `docs/<variant>.context.md` DOCS_MERGE classification.
+ * `variant` enables the `docs/<variant>.context.md` DOCS_MERGE classification and the
+ * variant's delivery classes, which win over every general rule. Pass `delivery = {}`
+ * for a template-source project (common-only).
  * Never returns null — the fallback is the default-policy delivery claim by design.
  */
-export function resolveClaim(relPath: string, variant = ""): UpgradeClaim {
-  const rel = relPath.replace(/\\/g, "/").replace(/^\.\//, "");
+export function resolveClaim(
+  relPath: string,
+  variant = "",
+  delivery: VariantDeliveryTable = VARIANT_DELIVERY,
+): UpgradeClaim {
+  const rel = normalizeRel(relPath);
   if (!rel || rel === ".") return { policy: "PROJECT_STATE", pass: "(none)" };
+
+  // Variant-scoped delivery classes come first; "upgrade-managed" falls through.
+  const declared = deliveryClassFor(rel, variant, delivery);
+  if (declared === "scaffold-only") return { policy: "PROJECT_STATE", pass: SCAFFOLD_ONLY_PASS };
+  if (declared === "add-if-missing") return { policy: "ADD_IF_MISSING", pass: TEMPLATE_TREE_SYNC_PASS };
 
   // Platform-machinery artifacts the scaffold strips or generates
   if (rel.endsWith(".cmd")) return { policy: "TEMPLATE_ONLY", pass: "(platform profile)" };
@@ -1054,6 +1147,14 @@ export function resolveClaim(relPath: string, variant = ""): UpgradeClaim {
   // Root-level files with no dedicated pass (.editorconfig, …): the inversion —
   // deliver by default instead of silently dropping.
   return { policy: "SYNC", pass: TEMPLATE_TREE_SYNC_PASS };
+}
+
+/** Claim consultation for the script delivery lanes: a path claimed as project
+ *  state, template-only or add-if-missing is never delivered by these lanes. */
+export function claimAllowsScriptDelivery(relPath: string, variant = "", delivery?: VariantDeliveryTable): boolean {
+  const { policy } = resolveClaim(relPath, variant, delivery);
+  // ADD_IF_MISSING is delivered by TEMPLATE TREE SYNC, never by a lane that overwrites.
+  return policy !== "PROJECT_STATE" && policy !== "TEMPLATE_ONLY" && policy !== "ADD_IF_MISSING";
 }
 
 /** True when a claim's policy delivers file content into the project (validator placeholder check scope). */
@@ -2569,8 +2670,11 @@ export function resolveDisposition(
 /** LOCAL-PATCH marker (pm.md "Upstream Reporting Duty"): positive proof of intentional local content.
  *  Overwrite-protection design E2 (DEC-20261111-01 D4): EVERY form counts —
  *  `LOCAL-PATCH(upstream-request: …)`, `LOCAL-PATCH (design: …)`,
- *  `LOCAL-PATCH(project-local)` and the bare `LOCAL-PATCH U-…` form. */
-export const LOCAL_PATCH_MARKER_RE = /LOCAL-PATCH\b/;
+ *  `LOCAL-PATCH(project-local)` and the bare `LOCAL-PATCH U-…` form.
+ *  Only real markers count: instruction text that names the marker (inline
+ *  code, `<id>` placeholders, running prose) does not. */
+export const LOCAL_PATCH_MARKER_RE =
+  /(?<!`)LOCAL-PATCH(?:[ \t]*\((?![^)\n]*<)|[ \t]+(?:[UT]-\d|—))|(?:\/\/|\/\*|<!--|#)[ \t]*LOCAL-PATCH(?=[ \t]*(?::|-->|\*\/|\r?$))/m;
 
 /**
  * U-20261112-003: refresh the `- **Template-Version**: X` line of the `## Template Provenance` footer.
@@ -2598,7 +2702,7 @@ export function rewriteTemplateProvenanceVersion(
 
 /** Count of LOCAL-PATCH markers (every form) in `text`. */
 export function countLocalPatchMarkers(text: string): number {
-  return (text.match(/LOCAL-PATCH\b/g) ?? []).length;
+  return (text.match(new RegExp(LOCAL_PATCH_MARKER_RE.source, "gm")) ?? []).length;
 }
 
 /**
@@ -2824,7 +2928,7 @@ export function resolveUnbaselinedDisposition(
     verdict: "UNBASELINED_OVERWRITE",
     severity: "WARN",
     detail:
-      "no delivery baseline + project content differs (unmarked — usually pre-policy template vintage) — delivered over the project copy; review the diff (pre-upgrade stash covers rollback)",
+      "no delivery baseline + project content differs (unmarked — usually pre-policy template vintage) — delivered over the project copy; review the diff (--rollback restores the committed copy)",
   };
 }
 
