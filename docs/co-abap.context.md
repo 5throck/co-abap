@@ -230,10 +230,27 @@ MCP servers are configured in `.mcp.json` (Single Source of Truth).
 
 See `.mcp.json` for the complete server list.
 
-> **Trust decision (documented)**: `enableAllProjectMcpServers: true` in `.claude/settings.json`
-> and `.gemini/settings.json` auto-enables every MCP server declared in `.mcp.json` — including
-> the third-party `abap-docs` / `sap-docs` HTTP endpoints. This is a deliberate convenience trade-off
-> for this variant; remove the flag or the server entries to restrict to first-party (`abap`) only.
+> **Trust decision (documented)**: only local servers ship, and `.claude/settings.json` approves them
+> by name (`enabledMcpjsonServers`: `abap`, `trail`). A server added to `.mcp.json` later still asks
+> for approval. Do not restore `enableAllProjectMcpServers`.
+
+### Remote documentation servers (opt-in)
+
+Two third-party, community-run SAP documentation servers can be added. They are **not** part of this
+project by default.
+
+> **Data notice**: every query an agent sends to these servers leaves your machine and reaches an
+> operator outside your organization and outside this project's control. Queries can carry object
+> names, source excerpts, error text or business context. Enable them only if your organization's
+> policy allows it, and never send confidential code or data to them.
+
+To opt in, add the entries under `mcpServers` in `.mcp.json` (mirror them to the other surfaces you use),
+then approve them when your client asks:
+
+```json
+"abap-docs": { "type": "http", "url": "https://mcp-abap.marianzeis.de/mcp" },
+"sap-docs": { "type": "http", "url": "https://mcp-sap-docs.marianzeis.de/mcp" }
+```
 
 > **Note**: This project uses the standard `SAP_*` prefix format for connection and feature flags (e.g. `SAP_MODE`, `SAP_ALLOWED_PACKAGES`), ensuring 100% compatibility with the upstream `vsp` engine.
 
@@ -311,7 +328,7 @@ Every new CDS view exposing Z/Y or business data — including composites of `I_
 - Never set `#NOT_REQUIRED` on a wrapper of a view that has its own check.
 - The DCL is active on the target system.
 - A negative test (user without authorization gets zero rows / an error) is attached.
-- The NL-analytics layer is stricter than DA-5 and excludes `#PRIVILEGED_ONLY` views entirely, with no template, free-form SQL, or break-glass path able to reach them (see `docs/designs/2026-10-10-sap-nl-analytics-semantic-layer-design.md`, runtime authorization).
+- The NL-analytics layer is stricter than DA-5 and excludes `#PRIVILEGED_ONLY` views entirely, with no template, free-form SQL, or break-glass path able to reach them.
 
 #### DA-6 CDS Conversion Regression
 Any conversion of existing logic to CDS (including during maintenance) requires:
