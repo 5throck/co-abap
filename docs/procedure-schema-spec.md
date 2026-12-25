@@ -25,7 +25,7 @@ The Skill Graph is derived from these files — it is never edited by hand
 Each variant template owns:
 
 ```
-templates/<variant>/procedures/
+templates/co-abap/procedures/
   _output-types.yaml                 # closed vocabulary of artifact types
   <kebab-name>/schema.yaml           # one directory per procedure
 ```
@@ -37,7 +37,7 @@ The authoring skeleton lives at `templates/common/procedures/_template/schema.ya
 1. Copy `_template/schema.yaml` into `procedures/<kebab-name>/schema.yaml` and
    fill every field. Delete nothing — all fields are required (some may be
    empty arrays as noted in the field table).
-2. `procedure_id` must be `<variant>-<kebab-name>` (e.g. `co-design-discover`)
+2. `procedure_id` must be `co-abap-<kebab-name>` (e.g. `co-design-discover`)
    and must match the containing directory.
 3. Register **every** input, output, and step `output_type` in the variant's
    `_output-types.yaml` before validating. The vocabulary is closed.
