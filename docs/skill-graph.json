@@ -588,7 +588,7 @@
       "name": "agent-lifecycle-manager",
       "scope": "root",
       "capability": "agent-lifecycle-manager",
-      "content_hash": "230ce8c036a46601",
+      "content_hash": "02b12b1af951e5b8",
       "version": "1.4.0",
       "mirrors": [
         "skills/agent-lifecycle-manager/SKILL.md",
@@ -957,6 +957,29 @@
         ".agents/skills/meeting-facilitation/SKILL.md",
         ".codex/skills/meeting-facilitation/SKILL.md",
         ".hermes/skills/meeting-facilitation/SKILL.md"
+      ]
+    },
+    {
+      "id": "skill:root/org-readiness-assessment",
+      "type": "skill",
+      "layer": "L3",
+      "name": "org-readiness-assessment",
+      "scope": "root",
+      "capability": "org-readiness-assessment",
+      "content_hash": "70427d91e2220798",
+      "version": "2.0.0",
+      "mirrors": [
+        "skills/org-readiness-assessment/SKILL.md",
+        ".claude/skills/org-readiness-assessment/SKILL.md",
+        ".gemini/skills/org-readiness-assessment/SKILL.md",
+        ".agents/skills/org-readiness-assessment/SKILL.md",
+        ".codex/skills/org-readiness-assessment/SKILL.md",
+        ".hermes/skills/org-readiness-assessment/SKILL.md"
+      ],
+      "outputs": [
+        "readiness-scores",
+        "capability-gap-analysis",
+        "change-mgmt-cost-estimates"
       ]
     },
     {
@@ -3627,6 +3650,12 @@
       "type": "references",
       "from": "skill:root/team-builder",
       "to": "skill:root/agent-lifecycle-manager",
+      "source": "prose"
+    },
+    {
+      "type": "references",
+      "from": "skill:root/team-builder",
+      "to": "skill:root/org-readiness-assessment",
       "source": "prose"
     },
     {

@@ -1,5 +1,5 @@
 ---
-content_hash: b3d027a2152796b596f75a3716297c99088a16020dc53c2c9939eccb81c6e4ab
+content_hash: 92b448344077d0e0f9a442a6ab28f255e315b8c5bf5c124b75efb229840f0916
 ---
 # Harness Engineering for SAP ABAP
 
@@ -294,4 +294,20 @@ See [LICENSE](LICENSE) for details.
 
 ---
 
-*Maintained by the Harness Engineering Team | Last Updated: 2026-12-06*
+*Maintained by the Harness Engineering Team | Last Updated: 2026-12-27*
+
+<!-- COMMON-DISCLAIMER:START sha256=e6f3ca246d9f -->
+### Responsibility and Disclaimer
+
+The workspace template used here is a tool. Its outputs support decisions. They are not professional advice.
+
+The individual or company that adopts the template is responsible for:
+
+- how the template and its outputs are used
+- how data is collected, stored, processed and shared
+- compliance with applicable laws and regulations
+- the permits and licenses that its activities need
+- every decision made with or without its outputs
+
+Warranty and liability terms are in the LICENSE file.
+<!-- COMMON-DISCLAIMER:END -->

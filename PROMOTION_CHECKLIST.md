@@ -13,7 +13,7 @@
 > verified against the 2026-10-05 scoped review evidence. Governing policy:
 > `docs/adr/0099-template-migration-admission-policy.md`. ADR-0051's statements that
 > "the promotion checklist criteria have been met" and that the lifecycle is "defined in
-> CONSTITUTION.md" are incorrect and superseded by ADR-0099 §3. <!-- intentional-duplicate: ADR-0051 quotation inside the ADR-0099 ratification record — quotes the superseded text verbatim; source: docs/adr/0051-co-abap-stable-promotion.md -->
+> " are incorrect and superseded by ADR-0099 §3. <!-- intentional-duplicate: ADR-0051 quotation inside the ADR-0099 ratification record — quotes the superseded text verbatim; source: docs/adr/0051-co-abap-stable-promotion.md -->
 
 ## Promotion Criteria (beta -> stable)
 
