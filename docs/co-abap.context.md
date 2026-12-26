@@ -362,7 +362,6 @@ A "Z wrapper CDS" is a `ZI_` view whose main source is a Z/Y table.
 | Service definition (SRVD) | `ZUI_<Entity>` (UI) / `ZAPI_<Entity>` (Web API) | exposes `ZC_` entities only |
 | Service binding (SRVB) | `ZUI_<Entity>_O4` / `ZUI_<Entity>_O2` / `ZAPI_<Entity>_O4` | suffix = protocol (`_O2` OData V2, `_O4` OData V4) |
 
-
 ### ABAP SQL Reference (All Agents)
 
 > All agents that run `RunQuery` MUST follow these rules.

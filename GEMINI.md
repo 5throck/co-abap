@@ -1,5 +1,12 @@
 # GEMINI.md
 
+<!-- COMMON-BOOTSTRAP:START -->
+> **Session bootstrap (mandatory)**: Before your first response in every session, use your file-read tool on [`AGENTS.md`](AGENTS.md) and [`agents/pm.md`](agents/pm.md).
+> This applies to every request. Short questions, Q&A, and non-code questions are not exempt.
+> Read them once per session, and again after the context is cleared or compacted.
+> Q&A-only turns need no execution plan table. Multi-step work still follows the PM Gateway.
+<!-- COMMON-BOOTSTRAP:END -->
+
 **vsp** — Go-native MCP server and CLI for SAP ABAP Development Tools (ADT).
 
 > This file contains **Gemini-specific overrides only**.
@@ -304,7 +311,7 @@ This project contains a `.claude/` directory. To prevent configuration drift and
 
 ---
 
-*Last Updated: 2026-12-09 — resynced Gemini-Specific & Antigravity Workflows with the current
+*Last Updated: 2026-12-27 — resynced Gemini-Specific & Antigravity Workflows with the current
 templates/common/GEMINI.md baseline (Role Declaration, Language Policy, Execution Plan
 Boilerplate, Git & PR Additions, Pre-Edit Quality Gate had drifted out of sync — only 1 of 4
 COMMON-GEMINI markers remained); kept all vsp/ABAP-specific content (Session Start Checklist,
