@@ -291,6 +291,7 @@ Skill-to-agent binding lives in the skill frontmatter `owner:` field. Keep both 
 
 ---
 
+
 ## Expected Outputs
 
 - Properly formatted agent `.md` file in the `agents/` directory.

@@ -588,7 +588,7 @@
       "name": "agent-lifecycle-manager",
       "scope": "root",
       "capability": "agent-lifecycle-manager",
-      "content_hash": "02b12b1af951e5b8",
+      "content_hash": "230ce8c036a46601",
       "version": "1.4.0",
       "mirrors": [
         "skills/agent-lifecycle-manager/SKILL.md",

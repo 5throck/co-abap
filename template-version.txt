@@ -1,5 +1,5 @@
 variant=co-abap
-version=0.36.0
+version=0.37.0
 platform=all
 country=none
-upgraded=2026-12-26T18:26:40.409Z
+upgraded=2026-12-26T22:25:16.606Z

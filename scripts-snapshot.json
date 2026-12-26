@@ -192,7 +192,7 @@
       "status": "active"
     },
     "helpers/l0-ref-policy.ts": {
-      "version": "1.3.1",
+      "version": "1.3.2",
       "status": "active"
     },
     "helpers/context-current-state.ts": {
@@ -372,7 +372,7 @@
       "status": "active"
     },
     "lib/external-deps.ts": {
-      "version": "1.12.1",
+      "version": "1.12.2",
       "status": "active"
     },
     "lib/language-guard.ts": {
