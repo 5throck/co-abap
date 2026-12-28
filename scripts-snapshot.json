@@ -1,5 +1,5 @@
 {
-  "created": "2026-12-26",
+  "created": "2026-12-28",
   "variant": "co-abap",
   "l1_source": "templates/common/scripts",
   "scripts": {
@@ -316,11 +316,11 @@
       "status": "active"
     },
     "hooks/delete-guard.ts": {
-      "version": "1.2.1",
+      "version": "1.3.0",
       "status": "active"
     },
     "hooks/gateguard-fact-force.ts": {
-      "version": "1.3.5",
+      "version": "1.6.0",
       "status": "active"
     },
     "hooks/orca-model-gate.ts": {
@@ -332,11 +332,11 @@
       "status": "active"
     },
     "hooks/pm-dispatch-gate.ts": {
-      "version": "1.3.1",
+      "version": "1.4.0",
       "status": "active"
     },
     "hooks/post-write-lifecycle-check.ts": {
-      "version": "1.3.0",
+      "version": "1.4.1",
       "status": "active"
     },
     "hooks/pre-commit.ts": {
@@ -460,7 +460,7 @@
       "status": "active"
     },
     "lib/hook-dedupe.ts": {
-      "version": "1.4.0",
+      "version": "1.5.0",
       "status": "active"
     },
     "lib/post-delivery-verify.ts": {
@@ -472,7 +472,7 @@
       "status": "active"
     },
     "lib/trail-block-parity.ts": {
-      "version": "1.1.0",
+      "version": "1.2.0",
       "status": "active"
     },
     "lib/workspace-hygiene.ts": {
@@ -484,7 +484,7 @@
       "status": "active"
     },
     "lib/upgrade-policy.ts": {
-      "version": "1.71.1",
+      "version": "1.72.0",
       "status": "active"
     },
     "lib/variant-delivery.ts": {
@@ -816,7 +816,7 @@
       "status": "active"
     },
     "validate-templates.ts": {
-      "version": "1.103.0",
+      "version": "1.104.0",
       "status": "active"
     },
     "validate-variant-readiness.ts": {
